@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { SEED_DESPESAS } from "../data/despesas.js";
+import { chave, useArmazenado } from "../lib/armazenamento.js";
 import { hoje, proximoId } from "../lib/format.js";
 
 export const despesaVazia = { data: "", categoria: "Diesel", descricao: "", valor: "" };
 
 /* Lista de despesas + formulário de cadastro/edição. */
-export function useDespesas() {
-  const [despesas, setDespesas] = useState(SEED_DESPESAS);
+export function useDespesas(conta) {
+  const [despesas, setDespesas] = useArmazenado(chave(conta.id, "despesas"), conta.despesas);
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState(null);
   const [form, setForm] = useState(despesaVazia);

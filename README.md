@@ -1,7 +1,7 @@
 # Painel de Operação — Retroescavadeira
 
 Painel para controlar serviços prestados, recebimentos e despesas da retroescavadeira.
-Feito em React + Vite, sem back-end (os dados vivem na memória do navegador).
+Feito em React + Vite, sem back-end. Os dados ficam salvos no navegador (`localStorage`), separados por conta.
 
 ## Rodar localmente
 
@@ -63,8 +63,16 @@ npm run build:single   # dist/index.html único, com tudo embutido
   pessoa recebeu em nome do dono e ainda precisa repassar.
 - **Lucro** = recebido − despesas.
 
+## Contas e login
+
+- Contas definidas em `src/data/contas.js`: **conta principal** (dados reais) e **conta demo** (dados fictícios de `src/data/demo.js`).
+- Cada conta guarda serviços, despesas e valor da hora em chaves próprias (`retro-painel:<conta>:...`). Mexer na demo nunca afeta a principal.
+- "Restaurar dados de exemplo" só existe na demo.
+- **Atenção:** o login roda só no navegador; quem abrir o código vê as senhas. Serve para separar contas, não como segurança. Para proteção real é preciso back-end.
+- Os dados ficam no navegador e no aparelho em que foram lançados. Limpar os dados do navegador apaga os lançamentos.
+
 ## Próximos passos sugeridos
 
-- Persistência (banco ou `localStorage`) — hoje os dados voltam ao original ao recarregar.
+- Back-end com login real e dados na nuvem (acesso em vários aparelhos, backup).
 - Filtro por período (mês) nos KPIs.
 - Exportar relatório em PDF/planilha.

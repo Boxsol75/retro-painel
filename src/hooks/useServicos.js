@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { SEED_SERVICOS } from "../data/servicos.js";
+import { chave, useArmazenado } from "../lib/armazenamento.js";
 import { hoje, proximoId } from "../lib/format.js";
 
 export const servicoVazio = {
@@ -14,8 +14,8 @@ export const servicoVazio = {
 };
 
 /* Lista de serviços + formulário de cadastro/edição. */
-export function useServicos(taxa) {
-  const [servicos, setServicos] = useState(SEED_SERVICOS);
+export function useServicos(taxa, conta) {
+  const [servicos, setServicos] = useArmazenado(chave(conta.id, "servicos"), conta.servicos);
   const [filtro, setFiltro] = useState("todos");
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState(null);
