@@ -3,3 +3,8 @@ dist/
 .DS_Store
 *.local
 .vite/
+
+# Chaves e configurações locais (nunca enviar ao git)
+.env
+.env.*
+!.env.example

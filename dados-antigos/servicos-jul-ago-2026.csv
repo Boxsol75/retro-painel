@@ -1,0 +1,19 @@
+﻿Cliente;Data início;Data fim;Horímetro inicial;Horímetro final;Horas;Valor da hora;Valor;Situação;Dinheiro;Banco Pan;Meio;Pago em;Recebido por;Indicado por;Observação
+Rogerio;22/07/2026;22/07/2026;;;1,4;250;350;Pago;;350;Pix;22/07/2026;;;
+Alan;13/07/2026;13/07/2026;;;0,4;250;100;Pago;;100;Pix;13/07/2026;;;
+Lider;14/07/2026;14/07/2026;;;0,8;250;200;Pago;;200;Pix;14/07/2026;;;
+Rafaela;17/07/2026;17/07/2026;;;0,7;250;175;Pago;100;75;Misto;17/07/2026;Jurandir;;R$100 em dinheiro + R$75 no Pix
+Nilton;20/07/2026;20/07/2026;;;5;250;1250;Pago;;1250;Cartão;20/07/2026;;;
+Edmilson;21/07/2026;21/07/2026;;;4,4;250;1100;Pago;1100;;Dinheiro;21/07/2026;Erica;;
+Thiago;22/07/2026;22/07/2026;;;0,3;250;75;Pago;;75;Pix;22/07/2026;;;
+Vizinho do Nilton;22/07/2026;22/07/2026;;;1;250;250;Pago;250;;Dinheiro;22/07/2026;Erica;;
+Alailton;23/07/2026;23/07/2026;;;0,6;250;150;Pago;;150;Pix;23/07/2026;;;
+Marcelo;;;;;2,3;250;575;A receber;;;;;;;
+Rone;24/07/2026;24/07/2026;;;0,5;250;125;Pago;125;;Dinheiro;24/07/2026;Jurandir;;
+Juscilene;25/07/2026;25/07/2026;;;2,8;250;700;Pago;;700;Pix;25/07/2026;;Rogerio;
+Dinamar;01/08/2026;01/08/2026;;;1;250;250;Pago;;250;Pix;01/08/2026;;Rogerio;
+Thiago;;;;;1,3;250;325;A receber;;;;;;;
+Nilton;;;;;1,7;250;425;A receber;;;;;;;
+Clodoaldo;31/07/2026;31/07/2026;;;1,3;250;325;Pago;;325;Pix;31/07/2026;;;
+Ricardo;;;;;6,4;250;1600;A receber;;;;;;;
+Daiana;31/07/2026;31/07/2026;;;2;250;500;Pago;500;;Dinheiro;31/07/2026;Erica;;

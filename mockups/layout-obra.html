@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Layout Obra Moderno</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Barlow:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Rubik:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --fd:"Plus Jakarta Sans",system-ui,sans-serif; --fb:"Plus Jakarta Sans",system-ui,sans-serif;
+    --bg:#F4F2EE; --panel:#FFFFFF; --line:#E6E2DA; --line2:#F1EEE8;
+    --ink:#17171A; --ink2:#26262B; --text2:#57534E; --muted:#9A948B;
+    --y:#FFC107; --y2:#FFB300; --y-soft:#FFF6D6; --y-ink:#8A6100;
+    --ok:#16A34A; --ok-soft:#EAF7EE; --bad:#DC2626; --bad-soft:#FDECEC; --blue:#2563EB; --blue-soft:#EAF1FE;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E4E1DA;font-family:var(--fb);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+  .d{font-family:var(--fd)}
+  .n{font-variant-numeric:tabular-nums}
+  button{font-family:inherit}
+  .stripe{background:repeating-linear-gradient(-45deg,var(--ink) 0 8px,var(--y) 8px 16px)}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 16px 60px}
+  .lbl{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6B655C;margin:30px 4px 12px;text-transform:uppercase;letter-spacing:.7px}
+  .lbl::before{content:"";width:18px;height:6px;border-radius:2px}
+  .lbl.s::before{background:repeating-linear-gradient(-45deg,var(--ink) 0 4px,var(--y) 4px 8px)}
+  .nota{background:var(--panel);border-radius:12px;padding:14px 18px;font-size:13.5px;line-height:1.55;color:var(--text2);border:1px solid var(--line)}
+  .nota b{color:var(--ink)}
+  .nota ul{margin:6px 0 0;padding-left:18px}
+  .frame{background:var(--bg);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(23,23,26,.16)}
+
+  /* app */
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:780px}
+  .side{background:var(--ink);color:#B8B3AA;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:relative}
+  .side::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:repeating-linear-gradient(-45deg,var(--ink) 0 8px,var(--y) 8px 16px)}
+  .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
+  .logo{width:40px;height:40px;border-radius:12px;background:var(--y);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .brand b{display:block;color:#fff;font-size:16px;letter-spacing:-.2px}
+  .brand span{font-size:11px;color:var(--y);font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+  .nv{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;font-weight:600;font-size:14.5px}
+  .nv svg{width:20px;height:20px;flex:none}
+  .nv.on{background:var(--y);color:var(--ink)}
+  .nv .ct{margin-left:auto;font-size:11.5px;font-weight:800;background:var(--bad);color:#fff;padding:1px 8px;border-radius:10px}
+  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;background:var(--ink2);border-radius:14px}
+  .me b{color:#fff;font-size:14px;display:block}
+  .me span{font-size:12px}
+  .av{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+  .av.e{background:#F3E1FF;color:#8B2FC9}.av.a{background:#DDF2FF;color:#0B6FA8}
+  .av.sm{width:28px;height:28px;font-size:11.5px}
+
+  .main{padding:24px 28px;min-width:0}
+  .top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .top h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
+  .top p{margin:3px 0 0;color:var(--muted);font-size:14px}
+  .grow{flex:1}
+  .taxa{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+  .taxa small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .taxa b{font-size:18px;font-weight:800}
+  .taxa .ed{font-size:12.5px;font-weight:700;color:var(--y-ink);background:var(--y-soft);padding:4px 9px;border-radius:7px}
+
+  /* ações grandes */
+  .acoes{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+  .ac{border:none;border-radius:var(--r);padding:18px 20px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:14px;font-family:inherit}
+  .ac .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ac .ic svg{width:24px;height:24px}
+  .ac b{display:block;font-size:17px;font-weight:800;letter-spacing:-.2px;font-family:var(--fd)}
+  .ac span{font-size:13px}
+  .ac.pri{background:var(--y);color:var(--ink);box-shadow:0 6px 0 var(--y2) inset, 0 8px 20px rgba(255,193,7,.3)}
+  .ac.pri .ic{background:var(--ink);color:var(--y)}
+  .ac.pri span{color:#5C4500}
+  .ac.sec{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+  .ac.sec .ic{background:var(--line2)}
+  .ac.sec span{color:var(--muted)}
+
+  /* números */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  .kpi{padding:16px 18px}
+  .kpi .l{font-size:13px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:8px}
+  .kpi .l i{width:9px;height:9px;border-radius:3px}
+  .kpi .v{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:6px}
+  .kpi .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .kpi.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+  .kpi.dark .l{color:#B8B3AA}.kpi.dark .v{color:var(--y)}.kpi.dark .s{color:#8B867D}
+
+  .g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px}
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 10px;flex-wrap:wrap}
+  .hd h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .hd a{font-size:13px;font-weight:700;color:var(--y-ink)}
+  .tabs{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .tabs span{padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;color:var(--text2);background:var(--line2)}
+  .tabs span.on{background:var(--ink);color:#fff}
+
+  /* atenção */
+  .att{padding:0 12px 12px}
+  .ai{display:flex;align-items:center;gap:14px;padding:12px;border-radius:13px}
+  .ai + .ai{border-top:1px solid var(--line2)}
+  .ai .dotx{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ai .dotx svg{width:20px;height:20px}
+  .ai .tx{flex:1;min-width:0}
+  .ai .tx b{font-size:15px;display:block}
+  .ai .tx span{font-size:12.5px;color:var(--muted)}
+  .ai .val{font-weight:800;font-size:16px;margin-right:6px;white-space:nowrap}
+  .bt{border:none;border-radius:11px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+  .bt.y{background:var(--y);color:var(--ink)}
+  .bt.k{background:var(--ink);color:#fff}
+  .bt.g{background:var(--line2);color:var(--ink)}
+  .bt.lg{padding:14px 22px;font-size:15px;border-radius:13px}
+
+  /* lista de serviços */
+  .svc{display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr 1.1fr 0.9fr auto;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--line2)}
+  .svc .c b{font-size:15px;display:block}
+  .svc .c span{font-size:12.5px;color:var(--muted)}
+  .svc .m{font-size:13px;color:var(--text2)}
+  .svc .m small{display:block;font-size:11.5px;color:var(--muted)}
+  .svc .v{font-size:16px;font-weight:800;text-align:right}
+  .st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+  .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .st.ok{background:var(--ok-soft);color:var(--ok)}
+  .st.bad{background:var(--bad-soft);color:var(--bad)}
+  .st.run{background:var(--blue-soft);color:var(--blue)}
+  .svh{display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr 1.1fr 0.9fr auto;gap:12px;padding:8px 18px;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .svh span:nth-child(4){text-align:right}
+  .acc-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text2)}
+  .acc-chip i{width:9px;height:9px;border-radius:3px}
+
+  /* contas */
+  .conta{border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+  .conta .t{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .conta .t svg{width:18px;height:18px}
+  .conta .v{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:10px}
+  .conta .s{font-size:12.5px;margin-top:2px}
+  .conta.din{background:var(--panel);border:1px solid var(--line)}
+  .conta.din .t{color:var(--ok)}
+  .conta.din .s{color:var(--muted)}
+  .conta.pan{background:var(--ink);color:#fff}
+  .conta.pan .t{color:var(--y)}
+  .conta.pan .s{color:#8B867D}
+  .conta.pan::after{content:"";position:absolute;right:0;top:0;width:70px;height:100%;background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,193,7,.07) 10px 20px)}
+  .quem{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .quem span{font-size:12px;font-weight:600;background:var(--line2);padding:4px 9px;border-radius:8px;color:var(--text2)}
+  .link{font-size:13px;font-weight:700;color:var(--y-ink);margin-top:10px;display:inline-block}
+
+  .feed{padding:0 18px 12px}
+  .fi{display:flex;gap:11px;padding:11px 0;font-size:13.5px;line-height:1.4;color:var(--text2)}
+  .fi b{color:var(--ink)}
+  .fi .tm{font-size:12px;color:var(--muted)}
+  .fi + .fi{border-top:1px solid var(--line2)}
+
+  /* passo a passo */
+  .wiz{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:22px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .sn{display:flex;align-items:center;gap:10px}
+  .sn i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--y);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--fd)}
+  .sn b{font-size:17px;font-family:var(--fd);font-weight:800}
+  .f label{display:block;font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px}
+  .f .in{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;min-height:50px;background:#fff;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+  .f .in.fx{border-color:var(--ink)}
+  .f .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .ph{color:var(--muted);font-weight:500}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sugs{display:flex;gap:6px;flex-wrap:wrap}
+  .sugs span{font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:9px;background:var(--line2);color:var(--text2)}
+  .calc{background:var(--ink);color:#fff;border-radius:14px;padding:16px;position:relative;overflow:hidden}
+  .calc small{color:#B8B3AA;font-size:12.5px}
+  .calc .v{font-size:32px;font-weight:900;color:var(--y);letter-spacing:-1px;font-family:var(--fd)}
+  .calc .r{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:#B8B3AA}
+  .calc .r b{color:#fff}
+  .big-opt{display:flex;flex-direction:column;gap:10px}
+  .bo{display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+  .bo .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--line2)}
+  .bo .ic svg{width:22px;height:22px}
+  .bo b{font-size:15.5px;display:block}
+  .bo span{font-size:12.5px;color:var(--muted)}
+  .bo.on{border-color:var(--ink);background:var(--y-soft)}
+  .bo.on .ic{background:var(--y)}
+  .bo .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+  .bo.on .ck{border:7px solid var(--ink)}
+
+  /* login */
+  .login{display:grid;grid-template-columns:1fr 1fr;min-height:520px}
+  .lg-l{background:var(--ink);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .lg-l::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--y) 12px 24px)}
+  .lg-l h2{font-family:var(--fd);font-size:40px;line-height:1.02;margin:0;font-weight:900;letter-spacing:-1px}
+  .lg-l h2 span{color:var(--y)}
+  .lg-r{padding:40px;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:460px}
+  .pess{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pe{border:2px solid var(--line);border-radius:16px;padding:18px;text-align:center;background:#fff}
+  .pe .av{width:56px;height:56px;font-size:22px;margin-bottom:8px}
+  .pe b{display:block;font-size:16px}
+  .pe.on{border-color:var(--ink);background:var(--y-soft)}
+  .pin{display:flex;gap:10px}
+  .pin span{flex:1;height:56px;border:2px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+  .pin span.f{border-color:var(--ink)}
+
+  /* celular */
+  .phones{display:flex;gap:30px;justify-content:center;flex-wrap:wrap}
+  .phf{width:300px;border-radius:42px;background:#0E0E10;padding:10px;box-shadow:0 20px 40px rgba(23,23,26,.22)}
+  .scr{background:var(--bg);border-radius:33px;height:630px;overflow:hidden;display:flex;flex-direction:column}
+  .p-top{background:var(--ink);color:#fff;padding:34px 18px 18px;position:relative}
+  .p-top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:repeating-linear-gradient(-45deg,var(--ink) 0 8px,var(--y) 8px 16px)}
+  .p-top small{color:#B8B3AA;font-size:12.5px}
+  .p-top .v{font-family:var(--fd);font-size:30px;font-weight:900;color:var(--y);letter-spacing:-1px;margin-top:2px}
+  .p-top .r{display:flex;gap:14px;font-size:12.5px;color:#B8B3AA;margin-top:4px}
+  .p-top .r b{color:#fff}
+  .pb{padding:18px 14px 12px;display:flex;flex-direction:column;gap:11px;flex:1;overflow:hidden}
+  .pbig{border:none;border-radius:16px;padding:18px;font-size:17px;font-weight:800;font-family:var(--fd);width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+  .pbig svg{width:20px;height:20px}
+  .p2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .p2 .conta{padding:12px}
+  .p2 .conta .v{font-size:20px;margin-top:6px}
+  .tabbar{display:flex;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:10px 0 18px}
+  .tabbar span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
+  .tabbar span.on{color:var(--ink)}
+  .tabbar span.on svg{background:var(--y);border-radius:8px;padding:3px;width:28px;height:26px}
+  .tabbar svg{width:22px;height:22px}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .keypad span{background:var(--panel);border:1px solid var(--line);border-radius:11px;text-align:center;padding:10px 0;font-size:18px;font-weight:700}
+
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g{grid-template-columns:1fr}.wiz{grid-template-columns:1fr}.acoes{grid-template-columns:1fr}}
+  @media (max-width:780px){.app{grid-template-columns:1fr}.side{display:none}.main{padding:16px}.login{grid-template-columns:1fr}.svh{display:none}.svc{grid-template-columns:1fr auto}.svc .m{display:none}}
+  @media (max-width:520px){.kpis{grid-template-columns:1fr}}
+  .fontbar{position:sticky;top:0;z-index:5;background:rgba(23,23,26,.92);backdrop-filter:blur(8px);color:#B8B3AA;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .fontbar b{color:#fff;margin-right:4px}
+  .fontbar span{padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.07);cursor:pointer;font-weight:700;color:#E8E4DC;font-size:14px}
+  .fontbar span.on{background:var(--y);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+  <symbol id="i-hour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a8 8 0 1 1 14 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1"/></symbol>
+  <symbol id="i-dig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h12v-4H6l-4 4z"/><circle cx="5" cy="20" r="1.5"/><circle cx="11" cy="20" r="1.5"/><path d="M10 15V9l6-4 4 6-3 1"/><path d="M17 12l3 4h-4"/></symbol>
+</svg>
+
+<div class="fontbar">
+  <b>Fonte:</b>
+  <span data-f="Plus Jakarta Sans" class="on" style="font-family:'Plus Jakarta Sans'">Plus Jakarta</span>
+  <span data-f="Manrope" style="font-family:Manrope">Manrope</span>
+  <span data-f="Inter" style="font-family:Inter">Inter</span>
+  <span data-f="Outfit" style="font-family:Outfit">Outfit</span>
+  <span data-f="Rubik" style="font-family:Rubik">Rubik</span>
+  <span data-f="Barlow" style="font-family:Barlow">Barlow</span>
+  <span data-f="system-ui" style="font-family:system-ui">Padrão do aparelho</span>
+</div>
+<div class="wrap">
+  <div class="nota">
+    <b>Pegada de obra, mais moderna e mais fácil.</b> Mantém tudo que já existe: datas de início e fim, horímetro, valor da hora alterável, contas Dinheiro e Banco Pan, Erica e Amanda, histórico, despesas e indicação. O que muda para ficar mais fácil:
+    <ul>
+      <li><b>Três botões grandes</b> no topo para o que se faz todo dia: iniciar serviço, receber pagamento, lançar despesa.</li>
+      <li>Um bloco <b>“Precisa de atenção”</b> com o que está pendente e o botão da ação ao lado. Ninguém precisa procurar.</li>
+      <li>Cadastro em <b>3 passos curtos</b>, com campos grandes e conta feita sozinha.</li>
+      <li>Entrada por <b>foto da pessoa + PIN de 4 números</b>, sem decorar usuário e senha.</li>
+    </ul>
+  </div>
+
+  <!-- ===== TELA INICIAL ===== -->
+  <div class="lbl s">Computador · tela inicial</div>
+  <div class="frame">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><div class="logo"><svg width="24" height="24"><use href="#i-dig"/></svg></div><div><span>Painel</span><b class="d">Retroescavadeira</b></div></div>
+        <div class="nv on"><svg><use href="#i-home"/></svg>Início</div>
+        <div class="nv"><svg><use href="#i-list"/></svg>Serviços<span class="ct">4</span></div>
+        <div class="nv"><svg><use href="#i-wallet"/></svg>Contas</div>
+        <div class="nv"><svg><use href="#i-receipt"/></svg>Despesas</div>
+        <div class="nv"><svg><use href="#i-users"/></svg>Clientes</div>
+        <div class="nv"><svg><use href="#i-clock"/></svg>Histórico</div>
+        <div class="nv"><svg><use href="#i-chart"/></svg>Relatórios</div>
+        <div class="me"><span class="av e">E</span><div><b>Erica</b><span>Trocar pessoa · Sair</span></div></div>
+      </aside>
+
+      <main class="main">
+        <div class="top">
+          <div><h1 class="d">Olá, Erica 👋</h1><p>Julho de 2026 · <b style="color:var(--ink)">trocar mês</b></p></div>
+          <div class="grow"></div>
+          <div class="taxa"><div><small>Valor da hora</small><b class="n d">R$ 250,00</b></div><span class="ed">Alterar</span></div>
+        </div>
+
+        <div class="acoes">
+          <button class="ac pri"><div class="ic"><svg><use href="#i-play"/></svg></div><div><b>Iniciar serviço</b><span>Cliente e horímetro inicial</span></div></button>
+          <button class="ac sec"><div class="ic" style="color:var(--ok)"><svg><use href="#i-check"/></svg></div><div><b>Receber</b><span>Dar baixa num serviço</span></div></button>
+          <button class="ac sec"><div class="ic" style="color:var(--bad)"><svg><use href="#i-minus"/></svg></div><div><b>Lançar despesa</b><span>Diesel, peças, operador…</span></div></button>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="l"><i style="background:var(--ok)"></i>Recebido</div><div class="v n d">R$ 5.550</div><div class="s">14 serviços pagos</div></div>
+          <div class="card kpi"><div class="l"><i style="background:var(--bad)"></i>A receber</div><div class="v n d">R$ 2.925</div><div class="s">4 em aberto</div></div>
+          <div class="card kpi"><div class="l"><i style="background:var(--muted)"></i>Despesas</div><div class="v n d">R$ 1.350</div><div class="s">3 lançamentos</div></div>
+          <div class="card kpi dark"><div class="l"><i style="background:var(--y)"></i>Lucro do mês</div><div class="v n d">R$ 4.200</div><div class="s">33,9 h de máquina</div></div>
+        </div>
+
+        <div class="g">
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+            <div class="card">
+              <div class="hd"><h3 class="d">Precisa de atenção</h3><span style="font-size:13px;color:var(--muted)">5 itens</span></div>
+              <div class="att">
+                <div class="ai" style="background:var(--blue-soft)">
+                  <div class="dotx" style="background:#fff;color:var(--blue)"><svg><use href="#i-hour"/></svg></div>
+                  <div class="tx"><b>Vizinho do Nilton</b><span>Em andamento desde 02/08 · horímetro 1.236,8 · Amanda</span></div>
+                  <button class="bt k">Finalizar</button>
+                </div>
+                <div class="ai">
+                  <div class="dotx" style="background:var(--bad-soft);color:var(--bad)"><svg><use href="#i-clock"/></svg></div>
+                  <div class="tx"><b>Ricardo</b><span>6,4 h · terminou 30/07 · <b style="display:inline;font-size:12.5px;color:var(--bad)">há 3 dias</b></span></div>
+                  <span class="val n d">R$ 1.600</span><button class="bt y">Receber</button>
+                </div>
+                <div class="ai">
+                  <div class="dotx" style="background:var(--bad-soft);color:var(--bad)"><svg><use href="#i-clock"/></svg></div>
+                  <div class="tx"><b>Marcelo</b><span>2,3 h · terminou hoje</span></div>
+                  <span class="val n d">R$ 575</span><button class="bt y">Receber</button>
+                </div>
+                <div class="ai">
+                  <div class="dotx" style="background:var(--bad-soft);color:var(--bad)"><svg><use href="#i-clock"/></svg></div>
+                  <div class="tx"><b>Nilton</b><span>1,7 h · terminou 29/07</span></div>
+                  <span class="val n d">R$ 425</span><button class="bt y">Receber</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="overflow:hidden">
+              <div class="hd"><h3 class="d">Serviços</h3><div class="tabs"><span class="on">Todos</span><span>A receber</span><span>Pagos</span><span>🔍 Buscar cliente</span></div></div>
+              <div class="svh"><span>Cliente</span><span>Período</span><span>Horímetro</span><span>Valor</span><span>Situação</span></div>
+              <div class="svc"><div class="c"><b>Dinamar</b><span>indicado por Rogerio · Amanda</span></div><div class="m n">01/08 → 01/08<small>1 dia</small></div><div class="m n">1.233,5 → 1.234,5<small>1,0 h</small></div><div class="v n d">R$ 250</div><div><span class="st ok">Pago · Pan</span></div></div>
+              <div class="svc"><div class="c"><b>Daiana</b><span>recebido por Erica</span></div><div class="m n">31/07 → 31/07<small>1 dia</small></div><div class="m n">1.231,5 → 1.233,5<small>2,0 h</small></div><div class="v n d">R$ 500</div><div><span class="st ok">Pago · Dinheiro</span></div></div>
+              <div class="svc"><div class="c"><b>Ricardo</b><span>lançado por Amanda</span></div><div class="m n">28/07 → 30/07<small>3 dias</small></div><div class="m n">1.225,1 → 1.231,5<small>6,4 h</small></div><div class="v n d">R$ 1.600</div><div><span class="st bad">A receber</span></div></div>
+              <div class="svc"><div class="c"><b>Clodoaldo</b><span>lançado por Erica</span></div><div class="m n">27/07 → 27/07<small>1 dia</small></div><div class="m n">1.223,8 → 1.225,1<small>1,3 h</small></div><div class="v n d">R$ 325</div><div><span class="st ok">Pago · Pan</span></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="conta din">
+              <div class="t"><svg><use href="#i-cash"/></svg>Dinheiro em espécie</div>
+              <div class="v n d">R$ 1.975,00</div>
+              <div class="s">Está com:</div>
+              <div class="quem"><span>Erica · R$ 1.650</span><span>Jurandir · R$ 325</span></div>
+              <span class="link">Depositar no Pan →</span>
+            </div>
+            <div class="conta pan">
+              <div class="t"><svg><use href="#i-bank"/></svg>Banco Pan</div>
+              <div class="v n d">R$ 3.575,00</div>
+              <div class="s">Pix e cartão · só controle, sem ligação com o banco</div>
+            </div>
+            <div class="card">
+              <div class="hd"><h3 class="d">Quem fez o quê</h3><a>Ver tudo</a></div>
+              <div class="feed">
+                <div class="fi"><span class="av a sm">A</span><div><b>Amanda</b> iniciou <b>Vizinho do Nilton</b><div class="tm">hoje, 11:02</div></div></div>
+                <div class="fi"><span class="av e sm">E</span><div><b>Erica</b> cadastrou <b>Marcelo</b> · R$ 575<div class="tm">hoje, 10:42</div></div></div>
+                <div class="fi"><span class="av a sm">A</span><div><b>Amanda</b> recebeu <b>Dinamar</b> no Banco Pan<div class="tm">hoje, 09:15</div></div></div>
+                <div class="fi"><span class="av e sm">E</span><div><b>Erica</b> mudou o valor da hora para <b>R$ 250</b><div class="tm">ontem, 17:03</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== CADASTRO EM 3 PASSOS ===== -->
+  <div class="lbl s">Computador · novo serviço em 3 passos (no app, um passo por vez)</div>
+  <div class="frame">
+    <div class="wiz">
+      <div class="step">
+        <div class="sn"><i>1</i><b>Quem e quando</b></div>
+        <div class="f"><label>Cliente</label><div class="in fx">Marcelo</div>
+          <div class="hint">Recentes:</div>
+          <div class="sugs" style="margin-top:6px"><span>Ricardo</span><span>Nilton</span><span>Thiago</span><span>+ Novo cliente</span></div>
+        </div>
+        <div class="g2">
+          <div class="f"><label>Início</label><div class="in n">02/08/2026</div></div>
+          <div class="f"><label>Fim</label><div class="in n">02/08/2026</div></div>
+        </div>
+        <div class="f"><label>Indicado por <span class="ph">(opcional)</span></label><div class="in ph">—</div></div>
+        <button class="bt k lg" style="margin-top:auto">Continuar →</button>
+      </div>
+
+      <div class="step">
+        <div class="sn"><i>2</i><b>Horímetro</b></div>
+        <div class="g2">
+          <div class="f"><label>Inicial</label><div class="in n">1.234,5</div></div>
+          <div class="f"><label>Final</label><div class="in fx n">1.236,8</div></div>
+        </div>
+        <div class="f"><div class="hint" style="margin-top:-6px">O inicial já vem do último serviço. Pode deixar o final em branco se ainda não terminou.</div></div>
+        <div class="calc">
+          <small>Valor do serviço</small>
+          <div class="v n">R$ 575,00</div>
+          <div class="r"><span><b class="n">2,3 h</b> × <b class="n">R$ 250,00</b></span><span style="color:var(--y);font-weight:700">alterar valor da hora</span></div>
+        </div>
+        <button class="bt k lg" style="margin-top:auto">Continuar →</button>
+      </div>
+
+      <div class="step">
+        <div class="sn"><i>3</i><b>Pagamento</b></div>
+        <div class="big-opt">
+          <div class="bo"><div class="ic" style="color:var(--bad)"><svg><use href="#i-clock"/></svg></div><div><b>Ainda não pagou</b><span>fica em “a receber”</span></div><span class="ck"></span></div>
+          <div class="bo on"><div class="ic"><svg><use href="#i-cash"/></svg></div><div><b>Dinheiro</b><span>em espécie</span></div><span class="ck"></span></div>
+          <div class="bo"><div class="ic"><svg><use href="#i-bank"/></svg></div><div><b>Banco Pan</b><span>Pix ou cartão</span></div><span class="ck"></span></div>
+        </div>
+        <div class="f"><label>Com quem ficou o dinheiro?</label><div class="sugs"><span style="background:var(--ink);color:#fff">Erica</span><span>Amanda</span><span>Jurandir</span><span>Outro</span></div></div>
+        <div class="f"><label>Observação <span class="ph">(opcional)</span></label><div class="in ph">—</div></div>
+        <button class="bt y lg" style="margin-top:auto">✓ Salvar serviço</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="lbl s">Entrada · escolher pessoa e PIN</div>
+  <div class="frame">
+    <div class="login">
+      <div class="lg-l">
+        <div class="brand" style="padding:0"><div class="logo"><svg width="24" height="24"><use href="#i-dig"/></svg></div><div><span>Painel</span><b class="d">Retroescavadeira</b></div></div>
+        <h2>Serviços, horas e <span>dinheiro</span> no mesmo lugar.</h2>
+        <div style="font-size:13px;color:#8B867D;margin-bottom:20px">Cada ação fica registrada com o nome de quem fez.</div>
+      </div>
+      <div class="lg-r">
+        <div class="d" style="font-size:24px;font-weight:800">Quem está usando?</div>
+        <div class="pess">
+          <div class="pe on"><span class="av e">E</span><b>Erica</b></div>
+          <div class="pe"><span class="av a">A</span><b>Amanda</b></div>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--text2)">PIN da Erica</div>
+        <div class="pin"><span class="f">•</span><span class="f">•</span><span>&nbsp;</span><span>&nbsp;</span></div>
+        <button class="bt k lg">Entrar</button>
+        <div style="font-size:12.5px;color:var(--muted);text-align:center">Conta demo para mostrar o sistema · <b style="color:var(--ink)">entrar na demo</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CELULAR ===== -->
+  <div class="lbl s">Celular</div>
+  <div class="phones">
+    <div class="phf"><div class="scr">
+      <div class="p-top"><small>Olá, Erica · recebido em julho</small><div class="v n">R$ 5.550,00</div><div class="r"><span>A receber <b>R$ 2.925</b></span><span>Lucro <b>R$ 4.200</b></span></div></div>
+      <div class="pb">
+        <button class="pbig" style="background:var(--y);color:var(--ink)"><svg><use href="#i-play"/></svg>Iniciar serviço</button>
+        <div class="p2">
+          <button class="pbig" style="background:var(--panel);border:1px solid var(--line);font-size:14px;padding:13px;color:var(--ok)"><svg><use href="#i-check"/></svg>Receber</button>
+          <button class="pbig" style="background:var(--panel);border:1px solid var(--line);font-size:14px;padding:13px;color:var(--bad)"><svg><use href="#i-minus"/></svg>Despesa</button>
+        </div>
+        <div class="card" style="padding:4px 12px">
+          <div class="ai" style="padding:10px 0;gap:10px"><div class="tx"><b style="font-size:14px">Vizinho do Nilton</b><span>rodando desde 02/08</span></div><button class="bt k" style="padding:8px 12px">Finalizar</button></div>
+          <div class="ai" style="padding:10px 0;gap:10px"><div class="tx"><b style="font-size:14px">Ricardo</b><span style="color:var(--bad)">a receber há 3 dias</span></div><span class="val n d" style="font-size:14px">R$ 1.600</span></div>
+        </div>
+        <div class="p2">
+          <div class="conta din"><div class="t" style="font-size:12px"><svg><use href="#i-cash"/></svg>Dinheiro</div><div class="v n d">R$ 1.975</div></div>
+          <div class="conta pan"><div class="t" style="font-size:12px"><svg><use href="#i-bank"/></svg>Banco Pan</div><div class="v n d">R$ 3.575</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on"><svg><use href="#i-home"/></svg>Início</span><span><svg><use href="#i-list"/></svg>Serviços</span><span><svg><use href="#i-wallet"/></svg>Contas</span><span><svg><use href="#i-clock"/></svg>Histórico</span></div>
+    </div></div>
+
+    <div class="phf"><div class="scr">
+      <div class="p-top" style="padding-bottom:14px"><small>Finalizar · passo 2 de 3</small><div class="d" style="font-size:22px;font-weight:800">Vizinho do Nilton</div><div class="r"><span>Horímetro inicial <b>1.236,8</b></span></div></div>
+      <div class="pb">
+        <div class="f"><label>Horímetro final</label><div class="in fx n" style="font-size:30px;font-weight:900;justify-content:center;min-height:66px;font-family:var(--fd)">1.238,0</div></div>
+        <div class="calc" style="padding:12px 14px"><div class="r" style="margin:0"><span><b>1,2 h</b> × R$ 250</span><span class="n d" style="font-size:22px;font-weight:900;color:var(--y)">R$ 300</span></div></div>
+        <div class="keypad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>,</span><span>0</span><span>⌫</span></div>
+        <button class="pbig" style="background:var(--ink);color:#fff;margin-top:auto">Continuar →</button>
+      </div>
+    </div></div>
+
+    <div class="phf"><div class="scr">
+      <div class="p-top" style="padding-bottom:14px"><small>Quem fez o quê</small><div class="d" style="font-size:22px;font-weight:800">Histórico</div></div>
+      <div class="pb">
+        <div class="tabs"><span class="on">Todas</span><span>Erica</span><span>Amanda</span></div>
+        <div class="card feed" style="padding:2px 14px">
+          <div class="fi"><span class="av a sm">A</span><div><b>Amanda</b> iniciou <b>Vizinho do Nilton</b><div class="tm">hoje, 11:02</div></div></div>
+          <div class="fi"><span class="av e sm">E</span><div><b>Erica</b> cadastrou <b>Marcelo</b> · R$ 575<div class="tm">hoje, 10:42</div></div></div>
+          <div class="fi"><span class="av a sm">A</span><div><b>Amanda</b> recebeu <b>Dinamar</b> · Banco Pan<div class="tm">hoje, 09:15</div></div></div>
+          <div class="fi"><span class="av e sm">E</span><div><b>Erica</b> mudou valor da hora: 240 → 250<div class="tm">ontem, 17:03</div></div></div>
+          <div class="fi"><span class="av a sm">A</span><div><b>Amanda</b> lançou despesa Diesel · R$ 400<div class="tm">ontem, 08:20</div></div></div>
+        </div>
+      </div>
+      <div class="tabbar"><span><svg><use href="#i-home"/></svg>Início</span><span><svg><use href="#i-list"/></svg>Serviços</span><span><svg><use href="#i-wallet"/></svg>Contas</span><span class="on"><svg><use href="#i-clock"/></svg>Histórico</span></div>
+    </div></div>
+  </div>
+</div>
+<script>
+  document.querySelector(".fontbar").addEventListener("click",(e)=>{
+    const b=e.target.closest("span[data-f]"); if(!b) return;
+    const f=b.dataset.f==="system-ui"?"system-ui,sans-serif":'"'+b.dataset.f+'",system-ui,sans-serif';
+    document.documentElement.style.setProperty("--fd",f);
+    document.documentElement.style.setProperty("--fb",f);
+    document.querySelectorAll(".fontbar span").forEach(x=>x.classList.toggle("on",x===b));
+  });
+</script>
+</body>
+</html>

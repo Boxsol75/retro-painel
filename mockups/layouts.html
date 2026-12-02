@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modelos de Layout</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#20242B; --ink2:#2B3038; --paper:#F3F1EC; --panel:#fff; --amber:#E39A0C; --amberDeep:#B87A00;
+    --green:#2E7D52; --red:#BB402A; --blue:#2F5DA8; --line:#E4DFD6; --muted:#857C71; --soft:#FBFAF7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#DCD8D0;font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:14px}
+  .disp{font-family:'Barlow Condensed',Inter,sans-serif}
+  button{font-family:inherit}
+  .hazard{height:6px;background:repeating-linear-gradient(45deg,var(--ink) 0 10px,var(--amber) 10px 20px)}
+
+  /* seletor de modelos */
+  .topo{background:var(--ink);color:var(--paper);padding:18px 22px 0}
+  .topo h1{margin:0;font-size:28px;line-height:1}
+  .topo p{margin:6px 0 14px;color:#C9C3B8;font-size:13px;max-width:780px}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tabs button{border:none;background:transparent;color:#C9C3B8;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0}
+  .tabs button.on{background:#DCD8D0;color:var(--ink)}
+  .modelo{display:none;padding:22px 16px 50px;max-width:1280px;margin:0 auto}
+  .modelo.on{display:block}
+  .legenda{background:var(--panel);border-left:4px solid var(--amber);padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13.5px;line-height:1.5}
+  .legenda b{font-weight:700}
+  .tela{background:var(--paper);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-bottom:26px}
+  .rotulo{font-size:12px;font-weight:700;color:#5d564d;text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px 4px}
+
+  /* peças comuns */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{padding:14px}
+  .kpi .l{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .kpi .v{font-size:28px;font-weight:700;line-height:1.1;margin-top:3px}
+  .kpi .s{font-size:12px;color:var(--muted)}
+  .btn{border:none;cursor:pointer;background:var(--amber);color:var(--ink);font-weight:700;padding:9px 16px;border-radius:9px;font-size:13.5px}
+  .btn.dark{background:var(--ink);color:var(--paper)}
+  .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+  .tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .tag.pago{color:var(--green);background:rgba(46,125,82,.1)}
+  .tag.pend{color:var(--red);background:rgba(187,64,42,.1)}
+  .tag.and{color:var(--blue);background:rgba(47,93,168,.1)}
+  .conta-chip{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);background:var(--soft);white-space:nowrap}
+  .av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+  .av.e{background:#8A5A9E}.av.a{background:#2F8A86}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  td small{display:block;color:var(--muted);font-size:11.5px}
+  .num{font-family:'Barlow Condensed',Inter,sans-serif;font-weight:700;font-size:15px;white-space:nowrap}
+  .tbl-wrap{overflow-x:auto}.tbl-wrap table{min-width:640px}
+  .feed .it{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35}
+  .feed .it:last-child{border:none}
+  .feed .t{color:var(--muted);font-size:11.5px}
+  .h3{font-size:17px;font-weight:700;margin:0 0 10px}
+  .campo label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .campo .in{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;font-size:14px;min-height:38px}
+  .campo .in.calc{background:var(--soft);font-weight:700}
+  .ideia{display:inline-block;background:#FFF4DC;color:var(--amberDeep);font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+
+  /* contas de recebimento */
+  .contas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cx{border-radius:12px;padding:14px;color:#fff;position:relative;overflow:hidden}
+  .cx.din{background:linear-gradient(135deg,#2E7D52,#1F5C3B)}
+  .cx.pan{background:linear-gradient(135deg,#2B3A55,#1B2438)}
+  .cx .l{font-size:11.5px;opacity:.8;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .cx .v{font-size:28px;font-weight:700;line-height:1.15}
+  .cx .s{font-size:11.5px;opacity:.75}
+
+  /* MODELO A — barra lateral */
+  .a-wrap{display:grid;grid-template-columns:210px 1fr;min-height:720px}
+  .a-side{background:var(--ink);color:#C9C3B8;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+  .a-side .logo{color:var(--paper);font-size:22px;font-weight:700;line-height:1;margin:0 6px 18px}
+  .a-side .logo span{display:block;color:var(--amber);font-size:11px;letter-spacing:2.5px}
+  .a-side .nav{padding:9px 10px;border-radius:8px;font-weight:600;font-size:13.5px;display:flex;justify-content:space-between}
+  .a-side .nav.on{background:rgba(227,154,12,.15);color:var(--amber)}
+  .a-side .nav em{font-style:normal;background:var(--red);color:#fff;font-size:10.5px;border-radius:10px;padding:1px 7px}
+  .a-side .user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
+  .a-main{padding:20px 22px}
+  .a-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .taxa{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12.5px;color:var(--muted)}
+  .taxa b{color:var(--ink);font-size:15px}
+  .a-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-top:14px}
+  .drawer-demo{display:grid;grid-template-columns:1fr 400px;min-height:600px}
+  .drawer-demo .fundo{background:rgba(32,36,43,.35)}
+  .drawer{background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:12px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .resumo-calc{background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .seg div{border:1px solid var(--line);border-radius:8px;padding:9px;text-align:center;font-weight:600;font-size:13px}
+  .seg div.on{border:2px solid var(--amber);background:#FFF8E8}
+
+  /* MODELO B — quadro */
+  .b-top{background:var(--ink);color:var(--paper);padding:12px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .b-top .logo{font-size:20px;font-weight:700}
+  .b-top .menu{display:flex;gap:4px;font-size:13.5px;font-weight:600;color:#C9C3B8}
+  .b-top .menu span{padding:7px 12px;border-radius:8px}
+  .b-top .menu span.on{background:rgba(255,255,255,.08);color:#fff}
+  .b-top .quem{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px}
+  .b-body{display:grid;grid-template-columns:1fr 290px;gap:16px;padding:18px 20px}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .col{background:#EAE6DE;border-radius:12px;padding:10px}
+  .col h4{margin:2px 4px 10px;font-size:13px;display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.4px}
+  .job{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:9px;font-size:12.5px}
+  .job .c{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .job .r{display:flex;justify-content:space-between;color:var(--muted);margin-top:5px}
+  .job .hor{background:var(--soft);border-radius:7px;padding:6px 8px;margin-top:7px;display:flex;justify-content:space-between;font-size:12px}
+  .job .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+
+  /* MODELO C — celular */
+  .phones{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+  .phone{width:300px;background:#111;border-radius:38px;padding:11px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .phone .scr{background:var(--paper);border-radius:28px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+  .p-head{background:var(--ink);color:var(--paper);padding:20px 16px 14px}
+  .p-head .s{color:#C9C3B8;font-size:12px}
+  .p-head .t{font-size:22px;font-weight:700}
+  .p-body{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden}
+  .big{border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;width:100%;cursor:pointer}
+  .p-nav{display:flex;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:9px 0 12px;font-size:10.5px;color:var(--muted);font-weight:600}
+  .p-nav span.on{color:var(--amberDeep)}
+  .p-conta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .p-conta div{border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-weight:700;background:#fff}
+  .p-conta div.on{border-color:var(--amber);background:#FFF8E8}
+  .p-filtro{display:flex;gap:6px}
+  .p-filtro span{border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:600;background:#fff}
+  .p-filtro span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ideias */
+  .ideias{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .ideias .card{padding:14px}
+  .ideias h4{margin:0 0 5px;font-size:15px}
+  .ideias p{margin:0;font-size:13px;color:#4d473f;line-height:1.45}
+  .prio{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px}
+  .prio.alta{background:rgba(187,64,42,.1);color:var(--red)}
+  .prio.media{background:#FFF4DC;color:var(--amberDeep)}
+  .prio.baixa{background:rgba(47,93,168,.1);color:var(--blue)}
+
+  @media (max-width:900px){
+    .a-wrap{grid-template-columns:1fr}.a-side{display:none}
+    .a-grid,.b-body,.drawer-demo{grid-template-columns:1fr}
+    .drawer-demo .fundo{display:none}
+    .cols{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <h1 class="disp">Modelos de layout — Painel Retroescavadeira</h1>
+  <p>Três caminhos para o novo painel. Todos têm horímetro inicial/final, datas de início e fim, valor da hora alterável, contas de recebimento (Dinheiro em espécie e Banco Pan, só visual), usuárias Erica e Amanda e histórico de quem fez o quê. Os números são ilustrativos.</p>
+  <div class="tabs" id="tabs">
+    <button data-m="a" class="on">A · Barra lateral</button>
+    <button data-m="b">B · Quadro de serviços</button>
+    <button data-m="c">C · Celular primeiro</button>
+    <button data-m="i">Ideias extras</button>
+  </div>
+</div>
+<div class="hazard"></div>
+
+<!-- ================= MODELO A ================= -->
+<section class="modelo on" id="m-a">
+  <div class="legenda"><b>Modelo A · Barra lateral (estilo sistema de gestão).</b> Menu fixo à esquerda com as seções separadas. A tela inicial mostra os números do mês, o saldo de cada conta e o histórico ao lado. Bom para quem usa no computador e quer tudo organizado por área.</div>
+
+  <div class="rotulo">Tela inicial</div>
+  <div class="tela">
+    <div class="a-wrap">
+      <aside class="a-side">
+        <div class="logo disp"><span>PAINEL DE OPERAÇÃO</span>Retroescavadeira</div>
+        <div class="nav on">Início</div>
+        <div class="nav">Serviços <em>4</em></div>
+        <div class="nav">Contas</div>
+        <div class="nav">Despesas</div>
+        <div class="nav">Clientes</div>
+        <div class="nav">Histórico</div>
+        <div class="nav">Relatórios</div>
+        <div class="user"><span class="av e">E</span><div style="font-size:13px"><b style="color:#fff">Erica</b><br><span style="font-size:11.5px">Sair</span></div></div>
+      </aside>
+      <main class="a-main">
+        <div class="a-head">
+          <div>
+            <div class="disp" style="font-size:26px;font-weight:700;line-height:1">Bom dia, Erica</div>
+            <div style="color:var(--muted);font-size:13px">Julho de 2026 · <u>trocar mês</u></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="taxa">Valor da hora <b>R$ 250,00</b> ✎</div>
+            <button class="btn">+ Novo serviço</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Recebido</div><div class="v disp" style="color:var(--green)">R$ 5.550</div><div class="s">14 serviços pagos</div></div>
+          <div class="card kpi"><div class="l">A receber</div><div class="v disp" style="color:var(--red)">R$ 2.925</div><div class="s">4 em aberto</div></div>
+          <div class="card kpi"><div class="l">Despesas</div><div class="v disp">R$ 1.350</div><div class="s">3 lançamentos</div></div>
+          <div class="card kpi"><div class="l">Lucro</div><div class="v disp" style="color:var(--amberDeep)">R$ 4.200</div><div class="s">recebido − despesas</div></div>
+        </div>
+
+        <div class="a-grid">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="contas">
+              <div class="cx din"><div class="l">Dinheiro em espécie</div><div class="v disp">R$ 1.975,00</div><div class="s">Erica R$ 1.650 · Jurandir R$ 325</div></div>
+              <div class="cx pan"><div class="l">Banco Pan</div><div class="v disp">R$ 3.575,00</div><div class="s">Pix e cartão · só controle visual</div></div>
+            </div>
+            <div class="card" style="overflow:hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><div class="h3 disp" style="margin:0">Serviços recentes</div><span style="font-size:12.5px;color:var(--muted)">ver todos →</span></div>
+              <div class="tbl-wrap"><table>
+                <tr><th>Cliente</th><th>Período</th><th>Horímetro</th><th>Horas</th><th>Valor</th><th>Conta</th><th></th></tr>
+                <tr><td><b>Marcelo</b></td><td>02/08 – 02/08</td><td>1.234,5 → 1.236,8</td><td>2,3 h</td><td class="num">R$ 575</td><td>—</td><td><span class="tag pend">A receber</span></td></tr>
+                <tr><td><b>Dinamar</b><small>indicado por Rogerio</small></td><td>01/08 – 01/08</td><td>1.233,5 → 1.234,5</td><td>1,0 h</td><td class="num">R$ 250</td><td><span class="conta-chip">Banco Pan</span></td><td><span class="tag pago">Pago</span></td></tr>
+                <tr><td><b>Daiana</b><small>recebido por Erica</small></td><td>31/07 – 31/07</td><td>1.231,5 → 1.233,5</td><td>2,0 h</td><td class="num">R$ 500</td><td><span class="conta-chip">Dinheiro</span></td><td><span class="tag pago">Pago</span></td></tr>
+                <tr><td><b>Ricardo</b></td><td>28/07 – 30/07</td><td>1.225,1 → 1.231,5</td><td>6,4 h</td><td class="num">R$ 1.600</td><td>—</td><td><span class="tag pend">A receber</span></td></tr>
+              </table></div>
+            </div>
+          </div>
+          <div class="card" style="padding:14px">
+            <div class="h3 disp">Histórico</div>
+            <div class="feed">
+              <div class="it"><span class="av e">E</span><div><b>Erica</b> cadastrou o serviço de <b>Marcelo</b> (2,3 h · R$ 575)<div class="t">hoje, 10:42</div></div></div>
+              <div class="it"><span class="av a">A</span><div><b>Amanda</b> deu baixa em <b>Dinamar</b>, recebido no <b>Banco Pan</b><div class="t">hoje, 09:15</div></div></div>
+              <div class="it"><span class="av e">E</span><div><b>Erica</b> alterou o valor da hora de R$ 240 para <b>R$ 250</b><div class="t">ontem, 17:03</div></div></div>
+              <div class="it"><span class="av a">A</span><div><b>Amanda</b> lançou despesa <b>Diesel</b> R$ 400<div class="t">ontem, 08:20</div></div></div>
+              <div class="it"><span class="av a">A</span><div><b>Amanda</b> excluiu o serviço duplicado de <b>Thiago</b><div class="t">30/07, 14:51</div></div></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="rotulo">Novo serviço (abre na lateral)</div>
+  <div class="tela">
+    <div class="drawer-demo">
+      <div class="fundo"></div>
+      <div class="drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="disp" style="font-size:22px;font-weight:700">Novo serviço</div><span style="color:var(--muted)">✕</span></div>
+        <div class="campo"><label>Cliente</label><div class="in">Marcelo <span style="color:var(--muted);font-size:12px">· já atendido 2×</span></div></div>
+        <div class="g2">
+          <div class="campo"><label>Data de início</label><div class="in">02/08/2026</div></div>
+          <div class="campo"><label>Data de fim</label><div class="in">02/08/2026</div></div>
+          <div class="campo"><label>Horímetro inicial</label><div class="in">1.234,5</div></div>
+          <div class="campo"><label>Horímetro final</label><div class="in">1.236,8</div></div>
+        </div>
+        <div class="resumo-calc"><div><div style="font-size:12px;color:#C9C3B8">2,3 h × R$ 250,00</div><div style="font-size:11px;color:#C9C3B8">valor da hora pode ser alterado só neste serviço</div></div><div class="disp" style="font-size:26px;font-weight:700;color:var(--amber)">R$ 575,00</div></div>
+        <div class="campo"><label>Recebimento</label>
+          <div class="seg"><div>A receber</div><div class="on">Dinheiro</div><div>Banco Pan</div></div>
+        </div>
+        <div class="g2">
+          <div class="campo"><label>Recebido por</label><div class="in">Erica</div></div>
+          <div class="campo"><label>Indicado por</label><div class="in" style="color:var(--muted)">opcional</div></div>
+        </div>
+        <div class="campo"><label>Observação</label><div class="in" style="min-height:56px;color:var(--muted)">opcional</div></div>
+        <div style="display:flex;gap:8px;margin-top:auto"><button class="btn dark" style="flex:1">Salvar serviço</button><button class="btn ghost">Cancelar</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODELO B ================= -->
+<section class="modelo" id="m-b">
+  <div class="legenda"><b>Modelo B · Quadro de serviços (estilo Trello).</b> Cada serviço é um cartão que anda pelas colunas: <b>Em andamento</b> (só horímetro inicial), <b>A receber</b> (finalizado, falta pagar) e <b>Recebido</b>. Dá para ver de relance o que está parado. Contas e histórico ficam na coluna da direita.</div>
+
+  <div class="tela">
+    <div class="b-top">
+      <div class="logo disp">RETRO<span style="color:var(--amber)">·</span>PAINEL</div>
+      <div class="menu"><span class="on">Serviços</span><span>Contas</span><span>Despesas</span><span>Clientes</span><span>Relatórios</span></div>
+      <div class="quem"><span style="color:#C9C3B8">Hora: <b style="color:var(--amber)">R$ 250</b> ✎</span><span style="width:12px"></span><span class="av a">A</span> Amanda · Sair</div>
+    </div>
+    <div class="hazard"></div>
+    <div class="b-body">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:18px;font-size:13px;flex-wrap:wrap">
+            <span>Recebido <b class="num" style="color:var(--green)">R$ 5.550</b></span>
+            <span>A receber <b class="num" style="color:var(--red)">R$ 2.925</b></span>
+            <span>Despesas <b class="num">R$ 1.350</b></span>
+            <span>Lucro <b class="num" style="color:var(--amberDeep)">R$ 4.200</b></span>
+          </div>
+          <button class="btn">+ Iniciar serviço</button>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h4>Em andamento <span>1</span></h4>
+            <div class="job">
+              <div class="c">Vizinho do Nilton <span class="tag and">Rodando</span></div>
+              <div class="r"><span>Início 02/08</span><span>por Amanda</span></div>
+              <div class="hor"><span>Horímetro</span><b>1.236,8 → ?</b></div>
+              <div class="foot"><span style="color:var(--muted)">aguardando fim</span><button class="btn dark" style="padding:5px 10px;font-size:12px">Finalizar</button></div>
+            </div>
+          </div>
+          <div class="col">
+            <h4>A receber <span>4 · R$ 2.925</span></h4>
+            <div class="job">
+              <div class="c">Ricardo <span class="num">R$ 1.600</span></div>
+              <div class="r"><span>28/07 – 30/07</span><span>6,4 h</span></div>
+              <div class="hor"><span>Horímetro</span><b>1.225,1 → 1.231,5</b></div>
+              <div class="foot"><span style="color:var(--red);font-weight:600">há 3 dias</span><button class="btn" style="padding:5px 10px;font-size:12px">Receber</button></div>
+            </div>
+            <div class="job">
+              <div class="c">Marcelo <span class="num">R$ 575</span></div>
+              <div class="r"><span>02/08 – 02/08</span><span>2,3 h</span></div>
+              <div class="foot"><span style="color:var(--muted)">hoje</span><button class="btn" style="padding:5px 10px;font-size:12px">Receber</button></div>
+            </div>
+            <div class="job">
+              <div class="c">Nilton <span class="num">R$ 425</span></div>
+              <div class="r"><span>29/07 – 29/07</span><span>1,7 h</span></div>
+              <div class="foot"><span style="color:var(--muted)">há 4 dias</span><button class="btn" style="padding:5px 10px;font-size:12px">Receber</button></div>
+            </div>
+          </div>
+          <div class="col">
+            <h4>Recebido <span>14 · R$ 5.550</span></h4>
+            <div class="job">
+              <div class="c">Dinamar <span class="num">R$ 250</span></div>
+              <div class="r"><span>01/08</span><span class="conta-chip">Banco Pan</span></div>
+            </div>
+            <div class="job">
+              <div class="c">Daiana <span class="num">R$ 500</span></div>
+              <div class="r"><span>31/07 · com Erica</span><span class="conta-chip">Dinheiro</span></div>
+            </div>
+            <div class="job">
+              <div class="c">Clodoaldo <span class="num">R$ 325</span></div>
+              <div class="r"><span>31/07</span><span class="conta-chip">Banco Pan</span></div>
+            </div>
+            <div style="text-align:center;color:var(--muted);font-size:12px;padding:4px">+ 11 anteriores</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="cx din"><div class="l">Dinheiro em espécie</div><div class="v disp">R$ 1.975,00</div><div class="s">em mãos: Erica R$ 1.650 · Jurandir R$ 325</div></div>
+        <div class="cx pan"><div class="l">Banco Pan</div><div class="v disp">R$ 3.575,00</div><div class="s">controle visual, sem ligação com o banco</div></div>
+        <div class="card" style="padding:12px">
+          <div class="h3 disp" style="font-size:15px">Atividade</div>
+          <div class="feed">
+            <div class="it"><span class="av a">A</span><div><b>Amanda</b> iniciou <b>Vizinho do Nilton</b><div class="t">hoje, 11:02</div></div></div>
+            <div class="it"><span class="av e">E</span><div><b>Erica</b> cadastrou <b>Marcelo</b><div class="t">hoje, 10:42</div></div></div>
+            <div class="it"><span class="av a">A</span><div><b>Amanda</b> recebeu <b>Dinamar</b> no Banco Pan<div class="t">hoje, 09:15</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODELO C ================= -->
+<section class="modelo" id="m-c">
+  <div class="legenda"><b>Modelo C · Celular primeiro.</b> Pensado para lançar na hora, no local do serviço: botões grandes, um passo por tela. No computador vira uma versão mais larga do mesmo layout. Bom se Erica e Amanda usam mais o celular.</div>
+  <div class="phones">
+    <div>
+      <div class="rotulo" style="text-align:center">Início</div>
+      <div class="phone"><div class="scr">
+        <div class="p-head"><div class="s">Olá, Erica · julho</div><div class="t disp">R$ 5.550 recebidos</div><div class="s">R$ 2.925 a receber · lucro R$ 4.200</div></div>
+        <div class="hazard"></div>
+        <div class="p-body">
+          <button class="big" style="background:var(--amber)">▶ Iniciar serviço</button>
+          <div class="card" style="padding:12px;border-left:4px solid var(--blue)">
+            <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase">Em andamento</div>
+            <div style="font-weight:700;font-size:15px;margin-top:2px">Vizinho do Nilton</div>
+            <div style="font-size:12px;color:var(--muted)">desde 02/08 · horímetro 1.236,8</div>
+          </div>
+          <div class="contas">
+            <div class="cx din" style="padding:10px"><div class="l">Dinheiro</div><div class="v disp" style="font-size:21px">R$ 1.975</div></div>
+            <div class="cx pan" style="padding:10px"><div class="l">Banco Pan</div><div class="v disp" style="font-size:21px">R$ 3.575</div></div>
+          </div>
+          <div class="card" style="padding:10px 12px">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">A receber (4)</div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">Ricardo <b class="num">R$ 1.600</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">Marcelo <b class="num">R$ 575</b></div>
+          </div>
+        </div>
+        <div class="p-nav"><span class="on">● Início</span><span>Serviços</span><span>Contas</span><span>Histórico</span></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="rotulo" style="text-align:center">Finalizar serviço</div>
+      <div class="phone"><div class="scr">
+        <div class="p-head"><div class="s">← voltar</div><div class="t disp">Vizinho do Nilton</div><div class="s">início 02/08 · horímetro 1.236,8</div></div>
+        <div class="p-body">
+          <div class="campo"><label>Horímetro final</label><div class="in" style="font-size:22px;font-weight:700;text-align:center">1.238,0</div></div>
+          <div class="campo"><label>Data de fim</label><div class="in">02/08/2026 (hoje)</div></div>
+          <div class="resumo-calc"><div style="font-size:12px;color:#C9C3B8">1,2 h × R$ 250</div><div class="disp" style="font-size:26px;font-weight:700;color:var(--amber)">R$ 300</div></div>
+          <div class="campo"><label>Onde entrou o dinheiro?</label>
+            <div class="p-conta"><div class="on">💵<br>Dinheiro</div><div>🏦<br>Banco Pan</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:center">ou <u>deixar como “a receber”</u></div>
+          <button class="big" style="background:var(--ink);color:#fff;margin-top:auto">Concluir</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="rotulo" style="text-align:center">Histórico</div>
+      <div class="phone"><div class="scr">
+        <div class="p-head"><div class="t disp">Histórico</div><div class="s">quem fez o quê</div></div>
+        <div class="p-body">
+          <div class="p-filtro"><span class="on">Todas</span><span>Erica</span><span>Amanda</span></div>
+          <div class="card feed" style="padding:2px 12px">
+            <div class="it"><span class="av a">A</span><div><b>Amanda</b> iniciou <b>Vizinho do Nilton</b><div class="t">hoje, 11:02</div></div></div>
+            <div class="it"><span class="av e">E</span><div><b>Erica</b> cadastrou <b>Marcelo</b> · R$ 575<div class="t">hoje, 10:42</div></div></div>
+            <div class="it"><span class="av a">A</span><div><b>Amanda</b> recebeu <b>Dinamar</b> · Banco Pan<div class="t">hoje, 09:15</div></div></div>
+            <div class="it"><span class="av e">E</span><div><b>Erica</b> mudou valor da hora: 240 → 250<div class="t">ontem, 17:03</div></div></div>
+            <div class="it"><span class="av a">A</span><div><b>Amanda</b> lançou despesa Diesel · R$ 400<div class="t">ontem, 08:20</div></div></div>
+          </div>
+        </div>
+        <div class="p-nav"><span>Início</span><span>Serviços</span><span>Contas</span><span class="on">● Histórico</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IDEIAS ================= -->
+<section class="modelo" id="m-i">
+  <div class="legenda"><b>Ideias extras</b> que valem para qualquer modelo. A prioridade é sugestão minha.</div>
+  <div class="ideias">
+    <div class="card"><h4>Banco de dados compartilhado <span class="prio alta">essencial</span></h4><p>Com duas pessoas usando, os dados precisam ficar na nuvem. Hoje ficam só no navegador de cada aparelho: o que a Erica lança não aparece para a Amanda. Isso também dá login de verdade e backup.</p></div>
+    <div class="card"><h4>Horímetro calcula tudo <span class="prio alta">alta</span></h4><p>Digita horímetro inicial e final: horas e valor saem sozinhos. O sistema sugere o horímetro inicial a partir do último final, e avisa se o número for menor que o anterior.</p></div>
+    <div class="card"><h4>Serviço em andamento <span class="prio alta">alta</span></h4><p>Abre o serviço só com cliente e horímetro inicial; finaliza depois. Serve para serviços de vários dias.</p></div>
+    <div class="card"><h4>Contas com saldo e repasse <span class="prio media">média</span></h4><p>Dinheiro em espécie mostra com quem está o dinheiro. Botão “Depositar no Pan” move o valor do dinheiro para o banco e fica no histórico.</p></div>
+    <div class="card"><h4>Cadastro de clientes <span class="prio media">média</span></h4><p>Nome, telefone e endereço. Mostra o histórico de serviços e quanto o cliente deve. Botão de WhatsApp para cobrar.</p></div>
+    <div class="card"><h4>Filtro por mês <span class="prio media">média</span></h4><p>Os números do topo mostram o mês escolhido, com comparação com o mês anterior.</p></div>
+    <div class="card"><h4>Relatório para imprimir <span class="prio baixa">baixa</span></h4><p>Fechamento do mês em PDF: serviços, recebimentos por conta, despesas e lucro.</p></div>
+    <div class="card"><h4>Exportar para planilha <span class="prio baixa">baixa</span></h4><p>Baixa tudo em Excel quando quiser, como cópia de segurança extra.</p></div>
+    <div class="card"><h4>Manutenção pelo horímetro <span class="prio baixa">baixa</span></h4><p>Aviso de troca de óleo e filtros a cada X horas de máquina.</p></div>
+  </div>
+</section>
+
+<script>
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".modelo").forEach((m) => m.classList.toggle("on", m.id === "m-" + b.dataset.m));
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>

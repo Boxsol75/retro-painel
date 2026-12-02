@@ -1,78 +1,75 @@
 # Painel de Operação — Retroescavadeira
 
-Painel para controlar serviços prestados, recebimentos e despesas da retroescavadeira.
-Feito em React + Vite, sem back-end. Os dados ficam salvos no navegador (`localStorage`), separados por conta.
+Controle de serviços, horas de máquina, recebimentos e despesas da retroescavadeira.
+React + Vite no navegador, Supabase (login, banco e sincronização em tempo real) por trás.
+
+- **Serviços:** cliente, data de início e fim, horímetro inicial e final, valor da hora (R$ 250,00, alterável).
+  Dá para iniciar um serviço e finalizar depois, quando souber o horímetro final.
+- **Contas:** Dinheiro em espécie (com quem está) e Banco Pan (Pix/cartão, só controle, sem ligação com o banco).
+  Pagamento pode ser dividido entre as duas. Depósitos do dinheiro no Pan.
+- **Equipe:** Erica e Amanda entram pelo nome + senha (uma vez por aparelho) e depois usam um PIN.
+- **Histórico:** tudo o que cada pessoa faz fica registrado pelo banco e não pode ser alterado.
+- **Importar:** CSV, Excel ou PDF com tabela, com conferência antes de salvar e opção de desfazer.
+- **Administração (escondida):** usuários, senhas, bloqueio, lixeira e cópias de segurança.
+- **Demonstração:** dados fictícios, salvos só no navegador, sem acesso ao banco.
 
 ## Rodar localmente
 
-```bash
+```powershell
 npm install
 npm run dev
 ```
 
-Abre em `http://localhost:5173`.
+Abre em `http://localhost:5173`. Sem `.env`, só a demonstração funciona.
 
-## Gerar a versão para publicar
+## Ligar ao Supabase
 
-```bash
-npm run build          # saída em dist/ (arquivos separados)
-npm run build:single   # dist/index.html único, com tudo embutido
+Siga [docs/SUPABASE.md](docs/SUPABASE.md). Resumo:
+
+1. Rodar `supabase/schema.sql` no SQL Editor.
+2. Desligar o cadastro público e criar o usuário administrador.
+3. Publicar a Edge Function `supabase/functions/admin-usuarios`.
+4. Copiar `.env.example` para `.env` com a URL e a chave **pública** (anon). Nunca a service_role.
+
+## Acesso do administrador
+
+A tela de entrada mostra só Erica e Amanda. Para o acesso do administrador, toque 5 vezes no logo
+ou abra o endereço com `#admin` no fim.
+
+## Publicar
+
+```powershell
+npm run build
 ```
+
+Gera `dist/`, que pode ir para qualquer hospedagem de site estático (Vercel, Netlify, Cloudflare Pages…).
+As variáveis do `.env` são lidas na hora do build; configure-as também no painel da hospedagem.
+Coloque o endereço final em `ORIGENS_PERMITIDAS` na Edge Function.
 
 ## Estrutura
 
 ```
-.
-├── index.html                  # ponto de entrada do Vite
-├── vite.config.js
-└── src
-    ├── main.jsx                # monta o React na página
-    ├── App.jsx                 # layout geral, abas e composição
-    ├── styles
-    │   ├── base.css            # reset mínimo
-    │   └── theme.js            # paleta, estilos de input/botão, CSS global
-    ├── data
-    │   ├── constantes.js       # taxa/hora, formas de pagamento, categorias
-    │   ├── servicos.js         # serviços vindos da planilha
-    │   └── despesas.js         # despesas de exemplo
-    ├── lib
-    │   └── format.js           # moeda, data, horas, próximo id
-    ├── hooks
-    │   ├── useServicos.js      # lista + filtro + formulário de serviços
-    │   ├── useDespesas.js      # lista + formulário de despesas
-    │   └── useEstatisticas.js  # todos os totais do painel
-    └── components
-        ├── ui.jsx              # peças reutilizáveis (KPI, tabela, segmentos...)
-        ├── Cabecalho.jsx       # topo escuro + valor da hora
-        ├── ResumoTopo.jsx      # KPIs e indicadores
-        ├── AbaServicos.jsx     # aba de serviços
-        ├── ServicoForm.jsx
-        ├── ServicosTabela.jsx
-        ├── AbaDespesas.jsx     # aba de despesas
-        ├── DespesaForm.jsx
-        └── DespesasTabela.jsx
+supabase/
+  schema.sql                    tabelas, RLS, histórico automático, travas
+  functions/admin-usuarios/     criar usuário, trocar senha, bloquear (roda no servidor)
+dados-antigos/                  os 18 serviços de jul–ago/2026 guardados + CSV e SQL para importar
+docs/SUPABASE.md                guia de configuração
+src/
+  App.jsx                       entrada → PIN → painel (ou demonstração)
+  config.js                     equipe, domínio de login, categorias
+  components/                   Entrada, Pin, Painel (menu, avisos, travamento) e peças de interface
+  paginas/                      Início, Serviços, Contas, Despesas, Clientes, Histórico, Importar, Administração
+  modais/                       novo serviço (3 passos), receber, despesa, depósito, valor da hora
+  dados/                        acesso ao Supabase, demonstração local, cálculos e conversões
+  lib/                          formatação pt-BR, PIN, importar e exportar planilhas
+  styles/app.css
+mockups/                        modelos de layout aprovados
 ```
 
-## Como funciona
+## Segurança, em uma frase cada
 
-- **Valor da hora** (topo): ao mudar, o formulário de serviço passa a calcular
-  `horas × taxa` automaticamente. Serviços já lançados mantêm o valor gravado.
-- **Serviço sem forma de pagamento** = pendente (entra em "A receber").
-- **Dar baixa**: abre o serviço já preenchido como pago hoje, é só confirmar.
-- **Recebido por**: usado no quadro "Prestação de contas", que mostra quanto cada
-  pessoa recebeu em nome do dono e ainda precisa repassar.
-- **Lucro** = recebido − despesas.
-
-## Contas e login
-
-- Contas definidas em `src/data/contas.js`: **conta principal** (dados reais) e **conta demo** (dados fictícios de `src/data/demo.js`).
-- Cada conta guarda serviços, despesas e valor da hora em chaves próprias (`retro-painel:<conta>:...`). Mexer na demo nunca afeta a principal.
-- "Restaurar dados de exemplo" só existe na demo.
-- **Atenção:** o login roda só no navegador; quem abrir o código vê as senhas. Serve para separar contas, não como segurança. Para proteção real é preciso back-end.
-- Os dados ficam no navegador e no aparelho em que foram lançados. Limpar os dados do navegador apaga os lançamentos.
-
-## Próximos passos sugeridos
-
-- Back-end com login real e dados na nuvem (acesso em vários aparelhos, backup).
-- Filtro por período (mês) nos KPIs.
-- Exportar relatório em PDF/planilha.
+- Sem login ou sem perfil ativo, o banco não devolve nada (RLS).
+- Excluir só esconde; apagar de verdade é bloqueado no banco; só o administrador restaura.
+- O histórico é escrito pelo banco e ninguém edita.
+- A chave secreta do Supabase só existe dentro da Edge Function.
+- O PIN fica só no aparelho (PBKDF2); 5 erros pedem a senha de novo; trava após 10 minutos parado.
