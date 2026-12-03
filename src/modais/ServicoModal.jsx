@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Janela, Campo, CampoNumero, Icone } from "../components/ui.jsx";
-import { arred2, brl, fmtHoras, fmtNum, hoje, lerNumero, paraCampo } from "../lib/format.js";
-import { ativos, sugerirHorimetro, nomesConhecidos } from "../dados/calculos.js";
+import { arred2, brl, fmtData, fmtHoras, fmtNum, hoje, lerNumero, paraCampo } from "../lib/format.js";
+import { ativos, ultimoHorimetro, nomesConhecidos } from "../dados/calculos.js";
 import CamposPagamento, { pagamentoInicial, aplicarPagamento } from "./Pagamento.jsx";
 
 /* Cadastro, edição e finalização de serviço, em 3 passos. */
@@ -10,7 +10,8 @@ export default function ServicoModal({ servico, passo: passoInicial }) {
   const { dados, executar, fechar } = usePainel();
   const editando = Boolean(servico);
   const finalizando = servico?.status === "andamento";
-  const sugestaoHor = useMemo(() => sugerirHorimetro(dados.servicos, dados.horimetroBase), [dados.servicos, dados.horimetroBase]);
+  const ultimoHor = useMemo(() => ultimoHorimetro(dados), [dados]);
+  const sugestaoHor = ultimoHor?.valor ?? null;
 
   const [f, setF] = useState(() => ({
     cliente: servico?.cliente || "",
@@ -176,7 +177,7 @@ export default function ServicoModal({ servico, passo: passoInicial }) {
           {f.modo === "horimetro" ? (
             <>
               <div className="g2">
-                <Campo rotulo="Ao começar" dica={!editando && sugestaoHor !== null ? "Último número registrado da máquina. Confira no painel." : "Número no relógio da máquina antes de começar"}>
+                <Campo rotulo="Ao começar" dica={!editando && sugestaoHor !== null ? `Último número da máquina${ultimoHor.data ? `, em ${fmtData(ultimoHor.data)}` : ""}. Confira no relógio.` : "Número no relógio da máquina antes de começar"}>
                   <CampoNumero valor={f.hi} onChange={mudar("hi")} placeholder="Ex.: 1234,5" autoFocus={!finalizando} />
                 </Campo>
                 <Campo rotulo="Ao terminar" dica={hf === null ? "Ainda trabalhando? Deixe em branco." : undefined}>

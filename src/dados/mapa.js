@@ -74,6 +74,22 @@ export const despesaParaDb = (d) => ({
   ...(d.importacaoId ? { importacao_id: d.importacaoId } : {}),
 });
 
+export const leituraDeDb = (r) => ({
+  id: r.id,
+  data: r.data,
+  valor: num(r.valor),
+  obs: r.obs || "",
+  criadoPor: r.criado_por,
+  criadoEm: r.criado_em,
+  excluidoEm: r.excluido_em,
+});
+
+export const leituraParaDb = (l) => ({
+  data: l.data,
+  valor: l.valor,
+  obs: vazio(l.obs),
+});
+
 export const depositoDeDb = (r) => ({
   id: r.id,
   data: r.data,

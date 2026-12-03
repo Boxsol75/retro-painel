@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Icone, Avatar } from "../components/ui.jsx";
-import { brl, fmtHoras, fmtNum, fmtQuando, diasDesde, textoDias, primeiroNome, mesAtual, nomeMes, fmtDataCurta } from "../lib/format.js";
-import { calcularResumo, calcularSaldos, calcularAtencao, mesesComDados, descreverEvento } from "../dados/calculos.js";
+import { brl, fmtHoras, fmtNum, fmtQuando, diasDesde, textoDias, primeiroNome, mesAtual, nomeMes, fmtDataCurta, fmtData } from "../lib/format.js";
+import { calcularResumo, calcularSaldos, calcularAtencao, mesesComDados, descreverEvento, ultimoHorimetro } from "../dados/calculos.js";
 
 export function SeletorPeriodo() {
   const { dados, periodo, setPeriodo } = usePainel();
@@ -100,6 +100,7 @@ export function CartoesContas({ compacto }) {
 export default function Inicio() {
   const { dados, usuario, periodo, abrir, irPara } = usePainel();
   const r = calcularResumo(dados, periodo);
+  const hor = ultimoHorimetro(dados);
   const { rodando, abertos } = calcularAtencao(dados.servicos);
   const textoPeriodo = periodo === "tudo" ? "desde o começo" : `em ${nomeMes(periodo)}`;
   const hora = new Date().getHours();
@@ -133,6 +134,13 @@ export default function Inicio() {
         <button className="ac sec" onClick={() => abrir({ tipo: "despesa" })}>
           <div className="ic bad-t"><Icone nome="menos" tam={22} /></div>
           <div><b>Lançar despesa</b><span>Diesel, peças, operador…</span></div>
+        </button>
+        <button className="ac sec" onClick={() => abrir({ tipo: "horimetro" })}>
+          <div className="ic"><Icone nome="horimetro" tam={22} /></div>
+          <div>
+            <b>Horímetro</b>
+            <span>{hor ? <><b className="n" style={{ display: "inline", fontSize: 13.5, color: "var(--ink)" }}>{fmtNum(hor.valor)}</b>{hor.data ? ` em ${fmtData(hor.data)}` : ""} · anotar novo</> : "Anotar o número da máquina"}</span>
+          </div>
         </button>
       </div>
 

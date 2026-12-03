@@ -1,6 +1,6 @@
 import {
   servicoDeDb, servicoParaDb, despesaDeDb, despesaParaDb, depositoDeDb, depositoParaDb,
-  historicoDeDb, importacaoDeDb,
+  historicoDeDb, importacaoDeDb, leituraDeDb, leituraParaDb,
 } from "./mapa.js";
 
 /* Mensagens de erro do banco em português simples. */
@@ -39,7 +39,7 @@ export function criarRepoSupabase(sb) {
     tipo: "supabase",
 
     async carregar() {
-      const [s, d, p, c, h, i, pf, cl] = await Promise.all([
+      const [s, d, p, c, h, i, pf, cl, lh] = await Promise.all([
         sb.from("servicos").select("*").order("id"),
         sb.from("despesas").select("*").order("data", { ascending: false }),
         sb.from("depositos").select("*").order("data", { ascending: false }),
@@ -48,6 +48,9 @@ export function criarRepoSupabase(sb) {
         sb.from("importacoes").select("*").order("criado_em", { ascending: false }),
         sb.from("perfis").select("id,nome,papel,ativo"),
         sb.from("clientes").select("id,nome,telefone,documento,email,endereco,cidade,obs").is("excluido_em", null).order("nome"),
+        // Tabela nova: se o banco ainda não foi atualizado, segue sem leituras.
+        sb.from("leituras_horimetro").select("*").order("data", { ascending: false }).order("criado_em", { ascending: false }).limit(300)
+          .then((r) => (r.error ? { data: [], error: null } : r)),
       ]).catch((e) => { throw traduzirErro(e); });
       return {
         servicos: ok(s).map(servicoDeDb),
@@ -56,6 +59,7 @@ export function criarRepoSupabase(sb) {
         valorHora: Number(ok(c)?.valor_hora ?? 250),
         horimetroBase: ok(c)?.horimetro_base != null ? Number(ok(c).horimetro_base) : null,
         cadastro: ok(cl),
+        leituras: ok(lh).map(leituraDeDb),
         historico: ok(h).map(historicoDeDb),
         importacoes: ok(i).map(importacaoDeDb),
         perfis: ok(pf),
@@ -83,6 +87,9 @@ export function criarRepoSupabase(sb) {
 
     criarDeposito: (d) => tentar(() => sb.from("depositos").insert(depositoParaDb(d)).select().single()),
     excluirDeposito: (id) => atualizar("depositos", id, { excluido_em: new Date().toISOString() }),
+
+    criarLeitura: (l) => tentar(() => sb.from("leituras_horimetro").insert(leituraParaDb(l)).select().single()),
+    excluirLeitura: (id) => atualizar("leituras_horimetro", id, { excluido_em: new Date().toISOString() }),
 
     salvarValorHora: (v) => tentar(() => sb.from("config").update({ valor_hora: v }).eq("id", 1).select().single()),
 

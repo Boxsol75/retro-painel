@@ -1,4 +1,4 @@
-import { servicoParaDb, despesaParaDb, depositoParaDb } from "./mapa.js";
+import { servicoParaDb, despesaParaDb, depositoParaDb, leituraParaDb } from "./mapa.js";
 import { hoje } from "../lib/format.js";
 
 /* Conta de demonstração: dados fictícios, guardados só neste navegador.
@@ -37,7 +37,10 @@ function dadosIniciais() {
     { id: 1, data: diasAtras(15), categoria: "Diesel", descricao: "Abastecimento (exemplo)", valor: 350, conta: "dinheiro", responsavel: "Operador 1", criadoPor: "demo", excluidoEm: null, importacaoId: null },
     { id: 2, data: diasAtras(8), categoria: "Peças", descricao: "Troca de mangueira (exemplo)", valor: 220, conta: "pan", responsavel: "", criadoPor: "demo", excluidoEm: null, importacaoId: null },
   ];
-  return { servicos, despesas, depositos: [], valorHora: 250, historico: [], importacoes: [], seq: { s: 7, d: 2, p: 0, h: 0, i: 0 } };
+  const leituras = [
+    { id: 1, data: diasAtras(10), valor: 1207.0, obs: "", criadoPor: "demo", criadoEm: new Date().toISOString(), excluidoEm: null },
+  ];
+  return { servicos, despesas, depositos: [], leituras, valorHora: 250, historico: [], importacoes: [], seq: { s: 7, d: 2, p: 0, h: 0, i: 0, l: 1 } };
 }
 
 function ler() {
@@ -51,6 +54,9 @@ function ler() {
 
 export function criarRepoDemo() {
   let st = ler() || dadosIniciais();
+  // demonstração salva antes das leituras do horímetro
+  st.leituras ||= [];
+  st.seq.l ??= st.leituras.length;
   const ouvintes = new Set();
   const salvar = () => {
     try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch { /* sem armazenamento: segue em memória */ }
@@ -62,7 +68,7 @@ export function criarRepoDemo() {
       tabela, acao, registroId: String(id), antes, depois,
     });
   };
-  const snap = { servicos: servicoParaDb, despesas: despesaParaDb, depositos: depositoParaDb };
+  const snap = { servicos: servicoParaDb, despesas: despesaParaDb, depositos: depositoParaDb, leituras: leituraParaDb };
   const paraHist = (tabela, x) => (x ? { id: x.id, ...snap[tabela](x), excluido_em: x.excluidoEm } : null);
 
   function criar(tabela, seq, dados, acao = "criou") {
@@ -103,6 +109,8 @@ export function criarRepoDemo() {
     restaurarDespesa: (id) => feito(alterar("despesas", id, () => ({ excluidoEm: null }), "restaurou")),
 
     criarDeposito: (d) => feito(criar("depositos", "p", d)),
+    criarLeitura: (l) => feito(criar("leituras", "l", l)),
+    excluirLeitura: (id) => feito(alterar("leituras", id, () => ({ excluidoEm: agora() }), "excluiu")),
     excluirDeposito: (id) => feito(alterar("depositos", id, () => ({ excluidoEm: agora() }), "excluiu")),
 
     salvarValorHora(v) {

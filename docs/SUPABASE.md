@@ -44,6 +44,8 @@ Bancos criados antes de uma mudança precisam rodar o script dela, uma vez, no S
 
 - `2026-12-03-senha-provisoria.sql`: senha provisória com troca obrigatória no primeiro login, e apagar
   usuário sem erro (antes, quem já tinha excluído algo travava o **Delete user**).
+- `2026-12-03-leituras-horimetro.sql`: a equipe anota o número do horímetro com a data (botão **Horímetro** no Início).
+  A sugestão do próximo serviço passa a ser o número com a data mais recente, não o maior.
 
 ## 3. Fechar o cadastro público
 

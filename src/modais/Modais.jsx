@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Janela, Campo, CampoNumero, EscolhaNome, Icone } from "../components/ui.jsx";
-import { brl, fmtHoras, hoje, lerNumero, paraCampo, fmtDataCurta, arred2 } from "../lib/format.js";
-import { calcularAtencao, calcularSaldos, nomesConhecidos } from "../dados/calculos.js";
+import { brl, fmtHoras, hoje, lerNumero, paraCampo, fmtDataCurta, fmtData, fmtNum, arred2 } from "../lib/format.js";
+import { ativos, calcularAtencao, calcularSaldos, nomesConhecidos, ultimoHorimetro } from "../dados/calculos.js";
 import { CATEGORIAS } from "../config.js";
 import ServicoModal from "./ServicoModal.jsx";
 import CamposPagamento, { pagamentoInicial, aplicarPagamento } from "./Pagamento.jsx";
@@ -156,6 +156,81 @@ function ValorHoraModal() {
   );
 }
 
+/* Texto curto de onde veio o último número do horímetro. */
+export function origemHorimetro(u, nomeDe) {
+  if (!u) return "";
+  if (u.fonte === "partida") return "horímetro de partida (sistema antigo)";
+  const quem = u.criadoPor ? nomeDe(u.criadoPor) : "";
+  const de = u.fonte === "leitura" ? "anotado" : "num serviço";
+  return `em ${fmtData(u.data)} · ${de}${quem && quem !== "—" && quem !== "importado" ? ` por ${quem}` : ""}`;
+}
+
+/* Anotar o número do horímetro (relógio de horas da máquina). */
+function HorimetroModal() {
+  const { dados, executar, fechar, nomeDe } = usePainel();
+  const ultimo = ultimoHorimetro(dados);
+  const [f, setF] = useState({ valor: "", data: hoje(), obs: "" });
+  const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  const mudar = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); setErro(""); setAviso(""); };
+  const recentes = ativos(dados.leituras || []).slice(0, 5);
+
+  async function salvar() {
+    const valor = lerNumero(f.valor);
+    if (valor === null || isNaN(valor) || valor < 0 || valor > 999999) return setErro("Digite o número que aparece no horímetro.");
+    if (!f.data) return setErro("Informe a data da leitura.");
+    if (f.data > hoje()) return setErro("A data não pode ser no futuro.");
+    const v = Math.round(valor * 10) / 10;
+    // Confirma números estranhos (o segundo toque em Salvar grava).
+    if (!aviso && ultimo && (!ultimo.data || f.data >= ultimo.data)) {
+      if (v < ultimo.valor) return setAviso(`É menor que o último (${fmtNum(ultimo.valor)}). O horímetro foi trocado ou zerado? Se estiver certo, toque em Salvar de novo.`);
+      if (ultimo.data && v - ultimo.valor > 1000) return setAviso(`São ${fmtNum(v - ultimo.valor)} horas a mais que o último (${fmtNum(ultimo.valor)}). Confira o número. Se estiver certo, toque em Salvar de novo.`);
+    }
+    setSalvando(true);
+    const ok = await executar((r) => r.criarLeitura({ valor: v, data: f.data, obs: f.obs.trim() }), `Horímetro ${fmtNum(v)} anotado em ${fmtData(f.data)}.`);
+    setSalvando(false);
+    if (ok) fechar();
+  }
+
+  async function excluir(l) {
+    if (!window.confirm(`Excluir a leitura ${fmtNum(l.valor)} de ${fmtData(l.data)}?`)) return;
+    await executar((r) => r.excluirLeitura(l.id), "Leitura excluída.");
+  }
+
+  return (
+    <Janela titulo="Anotar horímetro" sub="Olhe o relógio de horas da máquina e digite o número que aparece." onFechar={fechar}
+      rodape={<><button className="bt ln" onClick={fechar}>Cancelar</button><button className="bt y lg" onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : "✓ Salvar"}</button></>}>
+      {ultimo && (
+        <div className="dica" style={{ marginTop: -4 }}>
+          Último: <b className="n">{fmtNum(ultimo.valor)}</b> · {origemHorimetro(ultimo, nomeDe)}
+        </div>
+      )}
+      <div className="g2">
+        <Campo rotulo="Número do horímetro" dica="Com a casa depois da vírgula, ex.: 395,4">
+          <CampoNumero valor={f.valor} onChange={mudar("valor")} placeholder="0,0" grande autoFocus />
+        </Campo>
+        <Campo rotulo="Data da leitura"><input type="date" className="in" value={f.data} max={hoje()} onChange={(e) => mudar("data")(e.target.value)} /></Campo>
+      </div>
+      <Campo rotulo="Observação" opcional><input className="in" value={f.obs} onChange={(e) => mudar("obs")(e.target.value)} maxLength={200} placeholder="Ex.: Marcio devolveu a máquina" /></Campo>
+      {aviso && <div className="caixa-aviso" role="alert">{aviso}</div>}
+      <Erro texto={erro} />
+      {recentes.length > 0 && (
+        <div className="leituras">
+          <div className="rotulo">Últimas leituras</div>
+          {recentes.map((l) => (
+            <div key={l.id} className="leitura">
+              <b className="n">{fmtNum(l.valor)}</b>
+              <span>{fmtData(l.data)} · {nomeDe(l.criadoPor)}{l.obs ? ` · ${l.obs}` : ""}</span>
+              <button type="button" className="link" onClick={() => excluir(l)}>Excluir</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Janela>
+  );
+}
+
 export default function Modais({ modal }) {
   const { fechar } = usePainel();
   switch (modal.tipo) {
@@ -165,6 +240,7 @@ export default function Modais({ modal }) {
     case "despesa": return <DespesaModal despesa={modal.despesa} />;
     case "deposito": return <DepositoModal />;
     case "valorHora": return <ValorHoraModal />;
+    case "horimetro": return <HorimetroModal />;
     case "aviso":
       return (
         <Janela titulo="Tudo certo" onFechar={fechar} rodape={<button className="bt k" onClick={fechar}>Ok</button>}>

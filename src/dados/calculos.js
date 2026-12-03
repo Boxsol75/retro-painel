@@ -87,10 +87,30 @@ export function calcularAtencao(servicos) {
   return { rodando, abertos };
 }
 
-/* Horímetro sugerido para o próximo serviço: o maior já registrado. */
-export function sugerirHorimetro(servicos, base = null) {
-  const vals = [base, ...ativos(servicos).flatMap((s) => [s.horimetroFinal, s.horimetroInicial])].filter((v) => v !== null && v !== undefined && !isNaN(v));
-  return vals.length ? Math.max(...vals) : null;
+/* Último número conhecido do horímetro da máquina: o de data mais recente,
+   venha de uma leitura anotada ou de um serviço. Pelo dia, não pelo maior
+   número, porque o relógio pode ter sido trocado. No mesmo dia vale o que foi
+   lançado por último. O horímetro de partida (sistema antigo) só vale se não
+   houver nada mais. Devolve { valor, data, fonte, criadoPor } ou null. */
+export function ultimoHorimetro(dados) {
+  const ok = (v) => v !== null && v !== undefined && !isNaN(v);
+  const marcas = [];
+  ativos(dados.leituras || []).forEach((l) => {
+    if (ok(l.valor)) marcas.push({ valor: l.valor, data: l.data, quando: l.criadoEm || "", fonte: "leitura", criadoPor: l.criadoPor });
+  });
+  ativos(dados.servicos || []).forEach((s) => {
+    const quando = s.criadoEm || "";
+    if (ok(s.horimetroInicial) && s.dataInicio) marcas.push({ valor: s.horimetroInicial, data: s.dataInicio, quando, fonte: "servico", criadoPor: s.criadoPor, ordem: 0 });
+    if (ok(s.horimetroFinal)) marcas.push({ valor: s.horimetroFinal, data: s.dataFim || s.dataInicio, quando, fonte: "servico", criadoPor: s.criadoPor, ordem: 1 });
+  });
+  const validas = marcas.filter((m) => m.data);
+  if (validas.length) {
+    validas.sort((x, y) => y.data.localeCompare(x.data) || y.quando.localeCompare(x.quando) || (y.ordem ?? 0) - (x.ordem ?? 0));
+    const { valor, data, fonte, criadoPor } = validas[0];
+    return { valor, data, fonte, criadoPor };
+  }
+  if (ok(dados.horimetroBase)) return { valor: dados.horimetroBase, data: null, fonte: "partida", criadoPor: null };
+  return null;
 }
 
 export function resumoClientes(servicos, cadastro = []) {
@@ -174,6 +194,13 @@ export function descreverEvento(e) {
     if (e.acao === "criou") return ["depositou no Banco Pan", brl(d.valor), d.responsavel ? `dinheiro que estava com ${d.responsavel}` : ""];
     if (e.acao === "excluiu") return ["cancelou o depósito de", brl(a.valor), ""];
     return ["alterou um depósito", brl(d.valor), ""];
+  }
+  if (e.tabela === "leituras_horimetro" || e.tabela === "leituras") {
+    const quando = (x) => (x.data ? `em ${fmtData(x.data)}` : "");
+    if (e.acao === "criou") return ["anotou o horímetro", fmtNum(d.valor), quando(d)];
+    if (e.acao === "excluiu") return ["excluiu a leitura do horímetro", fmtNum(a.valor), quando(a)];
+    if (e.acao === "restaurou") return ["restaurou a leitura do horímetro", fmtNum(d.valor), quando(d)];
+    return ["editou a leitura do horímetro", fmtNum(d.valor), quando(d)];
   }
   if (e.tabela === "config") {
     if (a.valor_hora !== d.valor_hora) return ["alterou o valor da hora", `${brl(a.valor_hora)} → ${brl(d.valor_hora)}`, ""];
