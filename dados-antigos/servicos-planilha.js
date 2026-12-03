@@ -1,4 +1,4 @@
-import { TAXA_PADRAO } from "./constantes.js";
+const TAXA_PADRAO = 250; // valor da hora usado na planilha
 
 /* Serviços vindos da planilha. O valor é derivado das horas × taxa padrão. */
 const REGISTROS = [

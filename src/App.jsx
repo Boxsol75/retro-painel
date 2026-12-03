@@ -1,49 +1,92 @@
-import React, { useState } from "react";
-import { C, globalCss } from "./styles/theme.js";
-import { TAXA_PADRAO } from "./data/constantes.js";
-import { useServicos } from "./hooks/useServicos.js";
-import { useDespesas } from "./hooks/useDespesas.js";
-import { useEstatisticas } from "./hooks/useEstatisticas.js";
-import Cabecalho from "./components/Cabecalho.jsx";
-import ResumoTopo from "./components/ResumoTopo.jsx";
-import AbaServicos from "./components/AbaServicos.jsx";
-import AbaDespesas from "./components/AbaDespesas.jsx";
-import { Segmentos } from "./components/ui.jsx";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase.js";
+import { temPin, apagarPin } from "./lib/pin.js";
+import { criarRepoSupabase } from "./dados/repoSupabase.js";
+import { criarRepoDemo } from "./dados/demo.js";
+import Entrada from "./components/Entrada.jsx";
+import Painel from "./components/Painel.jsx";
+import { CriarPin, CriarSenha, Desbloquear } from "./components/Pin.jsx";
 
-const ABAS = [
-  { id: "servicos", label: "Serviços" },
-  { id: "despesas", label: "Despesas" },
-];
+function Tela({ children }) {
+  return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center" }}>{children}</div>;
+}
 
 export default function App() {
-  const [taxa, setTaxa] = useState(TAXA_PADRAO);
-  const [aba, setAba] = useState("servicos");
+  const [demo, setDemo] = useState(false);
+  const [versaoDemo, setVersaoDemo] = useState(0);
+  const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
+  const [perfil, setPerfil] = useState(undefined);
+  const [travado, setTravado] = useState(true);
+  const [, forcar] = useState(0);
 
-  const servicos = useServicos(taxa);
-  const despesas = useDespesas();
-  const stats = useEstatisticas(servicos.servicos, despesas.despesas);
+  const repoReal = useMemo(() => (supabase ? criarRepoSupabase(supabase) : null), []);
+  const repoDemo = useMemo(() => (demo ? criarRepoDemo() : null), [demo, versaoDemo]);
 
-  return (
-    <div style={{ background: C.paper, minHeight: "100%", color: C.ink, fontFamily: "Inter, system-ui, sans-serif" }}>
-      <style>{globalCss}</style>
+  useEffect(() => {
+    if (!supabase) { setSessao(null); return; }
+    supabase.auth.getSession().then(({ data }) => setSessao(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSessao(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
-      <Cabecalho taxa={taxa} onTaxa={setTaxa} />
+  const uid = sessao?.user?.id;
+  const carregarPerfil = useCallback(() => {
+    if (!uid) { setPerfil(undefined); return; }
+    setPerfil(undefined);
+    supabase.from("perfis").select("id,nome,papel,ativo,trocar_senha").eq("id", uid).maybeSingle().then(({ data, error }) => {
+      setPerfil(error ? { erro: /fetch|network/i.test(error.message) ? "Sem conexão com a internet." : error.message } : data || { semAcesso: true });
+    });
+  }, [uid]);
+  useEffect(carregarPerfil, [carregarPerfil]);
 
-      <div style={{ maxWidth: 1140, margin: "0 auto", padding: "22px 20px 60px" }}>
-        <ResumoTopo stats={stats} />
+  const sair = useCallback(async () => {
+    if (uid) apagarPin(uid);
+    setTravado(true);
+    await supabase?.auth.signOut();
+  }, [uid]);
+  const bloquear = useCallback(() => setTravado(true), []);
 
-        <div style={{ marginTop: 24 }}>
-          <Segmentos opcoes={ABAS} valor={aba} onChange={setAba} />
+  /* ---------- Demonstração ---------- */
+  if (demo) {
+    return (
+      <Painel
+        key={versaoDemo}
+        repo={repoDemo}
+        usuario={repoDemo.usuario}
+        demo
+        onSair={() => setDemo(false)}
+        onResetarDemo={() => { if (window.confirm("Voltar a demonstração ao começo?")) { repoDemo.resetar(); setVersaoDemo((v) => v + 1); } }}
+      />
+    );
+  }
+
+  if (sessao === undefined) return <Tela><span className="mudo">Carregando…</span></Tela>;
+  if (!sessao) return <Entrada onEntrou={() => setTravado(false)} onDemo={() => setDemo(true)} />;
+  if (perfil === undefined) return <Tela><span className="mudo">Carregando…</span></Tela>;
+  if (perfil.erro) {
+    return (
+      <Tela>
+        <div className="ent-box" style={{ alignItems: "center" }}>
+          <div className="caixa-erro">{perfil.erro}</div>
+          <div style={{ display: "flex", gap: 8 }}><button className="bt k" onClick={carregarPerfil}>Tentar de novo</button><button className="bt g" onClick={sair}>Sair</button></div>
         </div>
-
-        {aba === "servicos" && <AbaServicos ctrl={servicos} stats={stats} />}
-        {aba === "despesas" && <AbaDespesas ctrl={despesas} stats={stats} />}
-
-        <div style={{ fontSize: 11.5, color: C.muted, marginTop: 22, textAlign: "center" }}>
-          Protótipo · serviços vêm da sua planilha; despesas são exemplos ilustrativos · nada é salvo ao recarregar
-          (isso viria do banco na versão real).
+      </Tela>
+    );
+  }
+  if (perfil.semAcesso || !perfil.ativo) {
+    return (
+      <Tela>
+        <div className="ent-box" style={{ alignItems: "center" }}>
+          <h3>Acesso não liberado</h3>
+          <p className="mudo" style={{ margin: 0 }}>Seu usuário existe, mas ainda não tem permissão para ver o painel. Fale com o administrador.</p>
+          <button className="bt k" onClick={sair}>Sair</button>
         </div>
-      </div>
-    </div>
-  );
+      </Tela>
+    );
+  }
+  if (perfil.trocar_senha) return <CriarSenha perfil={perfil} supabase={supabase} onPronto={() => setPerfil({ ...perfil, trocar_senha: false })} onSair={sair} />;
+  if (!temPin(perfil.id)) return <CriarPin perfil={perfil} onPronto={() => { setTravado(false); forcar((n) => n + 1); }} onSair={sair} />;
+  if (travado) return <Desbloquear perfil={perfil} onOk={() => setTravado(false)} onEsgotou={sair} onSair={sair} />;
+
+  return <Painel repo={repoReal} usuario={perfil} onSair={sair} onBloquear={bloquear} />;
 }
