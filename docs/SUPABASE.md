@@ -37,6 +37,14 @@ Depois, em outra query, rode [`supabase/migrar-sistema-antigo.sql`](../supabase/
 
 No fim ele mostra uma conferência (quantos clientes, despesas e o horímetro). Rodar de novo é bloqueado.
 
+### 2c. Atualizações do banco
+
+Bancos criados antes de uma mudança precisam rodar o script dela, uma vez, no SQL Editor. Ficam em
+[`supabase/atualizacoes/`](../supabase/atualizacoes/), com a data no nome. Todos podem rodar de novo sem problema.
+
+- `2026-12-03-senha-provisoria.sql`: senha provisória com troca obrigatória no primeiro login, e apagar
+  usuário sem erro (antes, quem já tinha excluído algo travava o **Delete user**).
+
 ## 3. Fechar o cadastro público
 
 **Authentication → Sign In / Providers**:
@@ -110,7 +118,19 @@ O `.env` está no `.gitignore` e não vai para o repositório.
 2. Entre com o seu usuário e senha, crie seu PIN.
 3. **Administração → Novo usuário**: crie `erica` (Erica, equipe) e `amanda` (Amanda, equipe).
    O botão de gerar senha cria uma senha forte; passe para cada uma pessoalmente.
-4. Cada uma entra escolhendo o próprio nome, digita a senha uma vez e cria um PIN de 4 números para aquele aparelho.
+   Essa senha é **provisória**: no primeiro login a pessoa é obrigada a criar a dela (duas vezes, mínimo 8 caracteres).
+4. Cada uma entra escolhendo o próprio nome, digita a senha provisória, cria a senha dela e depois um PIN de 4
+   números para aquele aparelho.
+
+Esqueceu a senha? **Administração → Senha** define uma nova senha provisória, e a pessoa troca de novo ao entrar.
+Na lista, quem ainda não trocou aparece como **Senha provisória**.
+
+### Recriar um usuário
+
+1. **Authentication → Users** → ⋯ na linha → **Delete user**. O perfil vai junto; o que a pessoa lançou continua
+   no painel, e o histórico mantém o nome dela.
+2. Crie de novo em **Administração → Novo usuário**, com o mesmo usuário curto (`erica`, `amanda`). O e-mail
+   real da pessoa não é necessário: o login é o usuário curto.
 
 ## Como funciona a segurança
 

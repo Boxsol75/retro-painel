@@ -34,6 +34,7 @@ create table public.perfis (
   nome       text not null check (length(trim(nome)) between 1 and 40),
   papel      text not null default 'equipe' check (papel in ('admin', 'equipe')),
   ativo      boolean not null default true,
+  trocar_senha boolean not null default false, -- senha provisória: troca obrigatória no próximo login
   criado_em  timestamptz not null default now()
 );
 
@@ -171,6 +172,12 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.perfis where id = auth.uid() and ativo);
 $$;
 
+-- A própria pessoa avisa que já trocou a senha provisória.
+create or replace function public.senha_trocada() returns void
+language sql security definer set search_path = public as $$
+  update public.perfis set trocar_senha = false where id = auth.uid();
+$$;
+
 create or replace function public.eh_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.perfis where id = auth.uid() and ativo and papel = 'admin');
@@ -179,6 +186,19 @@ $$;
 -- ---------------------------------------------------------------------
 -- Carimbo: quem criou, quando mudou, exclusão só lógica
 -- ---------------------------------------------------------------------
+-- Apagar um usuário (Authentication → Users) zera "quem criou/excluiu" nos registros dele.
+-- Essa limpeza automática é a única alteração permitida em item excluído e não entra no histórico.
+create or replace function public.eh_desvinculo(a jsonb, d jsonb) returns boolean
+language sql stable security definer set search_path = public as $$
+  select (a - array['criado_por','excluido_por','desfeito_por','atualizado_em'])
+       = (d - array['criado_por','excluido_por','desfeito_por','atualizado_em'])
+     and not exists (
+       select 1 from jsonb_each_text(a) k
+       where k.key in ('criado_por','excluido_por','desfeito_por')
+         and k.value is distinct from d ->> k.key
+         and (d ->> k.key is not null or exists (select 1 from public.perfis where id = k.value::uuid)));
+$$;
+
 create or replace function public.carimbar() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -188,6 +208,7 @@ begin
     new.excluido_em  := null;
     new.excluido_por := null;
   else
+    if public.eh_desvinculo(to_jsonb(old), to_jsonb(new)) then return new; end if;
     -- quem criou e quando nunca mudam
     new.criado_por := old.criado_por;
     new.criado_em  := old.criado_em;
@@ -224,6 +245,7 @@ begin
     new.desfeito_em := null;
     new.desfeito_por := null;
   else
+    if public.eh_desvinculo(to_jsonb(old), to_jsonb(new)) then return new; end if;
     if old.desfeito_em is not null then
       raise exception 'Esta importação já foi desfeita.';
     end if;
@@ -274,6 +296,9 @@ declare
 begin
   if tg_op = 'UPDATE' and v_antes - 'atualizado_em' = v_dep - 'atualizado_em' then
     return null; -- nada mudou de verdade
+  end if;
+  if tg_op = 'UPDATE' and public.eh_desvinculo(v_antes, v_dep) then
+    return null; -- só a limpeza de um usuário apagado
   end if;
 
   select nome into v_nome from public.perfis where id = auth.uid();
@@ -362,7 +387,10 @@ revoke delete, truncate                 on public.depositos from authenticated;
 revoke delete, truncate                 on public.clientes  from authenticated;
 revoke insert, update, delete, truncate on public.historico from authenticated;
 revoke execute on function public.carimbar(), public.carimbar_importacao(), public.carimbar_config(), public.registrar_historico() from public, anon, authenticated;
+revoke execute on function public.eh_desvinculo(jsonb, jsonb) from public, anon, authenticated;
 revoke execute on function public.desfazer_importacao(bigint) from public, anon;
+revoke execute on function public.senha_trocada() from public, anon;
+grant execute on function public.senha_trocada() to authenticated;
 grant execute on function public.desfazer_importacao(bigint) to authenticated;
 
 -- ---------------------------------------------------------------------

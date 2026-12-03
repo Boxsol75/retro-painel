@@ -1,4 +1,6 @@
-# Painel de Operação — Retroescavadeira
+<img src="docs/logo.png" alt="RetroFlow" width="320">
+
+# RetroFlow — Painel da Retroescavadeira
 
 Controle de serviços, horas de máquina, recebimentos e despesas da retroescavadeira.
 React + Vite no navegador, Supabase (login, banco e sincronização em tempo real) por trás.

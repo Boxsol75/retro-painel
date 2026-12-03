@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Icone, Avatar } from "./ui.jsx";
+import { Icone, Avatar, Logo } from "./ui.jsx";
 import { supabase, supabaseConfigurado } from "../lib/supabase.js";
 import { EQUIPE, emailDoUsuario } from "../config.js";
+import marcaFundo from "../assets/marca-fundo.png";
 
 function traduzirLogin(e) {
   const m = e?.message || "";
@@ -12,14 +13,34 @@ function traduzirLogin(e) {
   return "Não foi possível entrar. Tente de novo.";
 }
 
+const DESTAQUES = [
+  ["horimetro", "Horímetro", "Horas e valor calculados sozinhos"],
+  ["contas", "Dinheiro e Banco Pan", "Quanto entrou e com quem está"],
+  ["historico", "Histórico", "Cada ação identificada e mostrada"],
+  ["arquivo", "Relatório do mês", "PDF pronto para enviar"],
+];
+
 function LadoEsquerdo({ onLogo }) {
   return (
     <div className="ent-esq">
-      <button className="marca" style={{ padding: 0 }} onClick={onLogo} aria-label="Retroescavadeira">
-        <div className="logo"><Icone nome="maquina" tam={24} /></div><div><small>Painel</small><b>Retroescavadeira</b></div>
+      <img className="ent-marca-fundo" src={marcaFundo} alt="" aria-hidden="true" />
+      <button className="marca" style={{ padding: 0 }} onClick={onLogo} aria-label="RetroFlow">
+        <Logo alto={96} />
       </button>
-      <h2>Serviços, horas e <span>dinheiro</span> no mesmo lugar.</h2>
-      <div style={{ fontSize: 13.5, color: "#8B867D", marginBottom: 20 }}>Cada ação fica registrada com o nome de quem fez.</div>
+      <div className="ent-meio">
+        <span className="ent-selo">Painel da retroescavadeira</span>
+        <h2>Serviços, horas e <span>dinheiro</span> no mesmo lugar.</h2>
+        <p className="ent-sub">Do horímetro ao recebimento, tudo sincronizado entre a equipe.</p>
+        <div className="ent-destaques">
+          {DESTAQUES.map(([icone, titulo, texto]) => (
+            <div key={titulo} className="ent-dest">
+              <span className="ent-ic"><Icone nome={icone} tam={19} /></span>
+              <div><b>{titulo}</b><small>{texto}</small></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="ent-rodape"><Icone nome="cadeado" tam={15} />Acesso só para a equipe · dados protegidos</div>
     </div>
   );
 }

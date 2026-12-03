@@ -5,6 +5,7 @@ import { brl, fmtData, fmtQuando } from "../lib/format.js";
 import { supabase } from "../lib/supabase.js";
 import { exportarServicos, exportarDespesas, exportarHistorico } from "../lib/exportar.js";
 import { descreverEvento } from "../dados/calculos.js";
+import { BotaoRelatorio } from "./Inicio.jsx";
 
 /* Chama a função segura do servidor. */
 async function chamar(corpo) {
@@ -49,13 +50,13 @@ function NovoUsuario({ onFechar, onPronto }) {
     setSalvando(false);
   }
   return (
-    <Janela titulo="Novo usuário" sub="A pessoa entra com o usuário e a senha que você definir." onFechar={onFechar}
+    <Janela titulo="Novo usuário" sub="A senha é provisória: no primeiro acesso a pessoa cria a dela." onFechar={onFechar}
       rodape={<><button className="bt ln" onClick={onFechar}>Cancelar</button><button className="bt y lg" onClick={salvar} disabled={salvando}>{salvando ? "Criando…" : "✓ Criar usuário"}</button></>}>
       <div className="g2">
         <Campo rotulo="Nome"><input className="in" value={f.nome} maxLength={40} onChange={(e) => { mudar("nome")(e.target.value); if (!f.usuario || f.usuario === slug(f.nome)) mudar("usuario")(slug(e.target.value)); }} /></Campo>
         <Campo rotulo="Usuário (para entrar)" dica="Letras minúsculas, sem espaço"><input className="in" value={f.usuario} maxLength={30} onChange={(e) => mudar("usuario")(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""))} /></Campo>
       </div>
-      <Campo rotulo="Senha" dica="Mínimo 8 caracteres. Anote e passe para a pessoa."><CampoSenha valor={f.senha} onChange={mudar("senha")} /></Campo>
+      <Campo rotulo="Senha" dica="Mínimo 8 caracteres. Passe para a pessoa; ela troca ao entrar."><CampoSenha valor={f.senha} onChange={mudar("senha")} /></Campo>
       <Campo rotulo="Acesso">
         <div className="troca">
           <button type="button" className={f.papel === "equipe" ? "on" : ""} onClick={() => mudar("papel")("equipe")}>Equipe</button>
@@ -75,11 +76,11 @@ function TrocarSenha({ u, onFechar, onPronto }) {
   async function salvar() {
     try {
       await chamar({ acao: "senha", id: u.id, senha });
-      onPronto(`Senha de ${u.nome || u.usuario} trocada.`);
+      onPronto(`Senha de ${u.nome || u.usuario} definida.`);
     } catch (e) { setErro(e.message); }
   }
   return (
-    <Janela titulo={`Trocar senha · ${u.nome || u.usuario}`} sub="A pessoa vai precisar entrar de novo com a senha nova." onFechar={onFechar}
+    <Janela titulo={`Trocar senha · ${u.nome || u.usuario}`} sub="Vira senha provisória: a pessoa entra com ela e cria uma nova. (A sua própria fica valendo direto.)" onFechar={onFechar}
       rodape={<><button className="bt ln" onClick={onFechar}>Cancelar</button><button className="bt y lg" onClick={salvar}>✓ Trocar senha</button></>}>
       <Campo rotulo="Nova senha" dica="Mínimo 8 caracteres"><CampoSenha valor={senha} onChange={(v) => { setSenha(v); setErro(""); }} /></Campo>
       {erro && <div className="caixa-erro">{erro}</div>}
@@ -121,7 +122,7 @@ function Usuarios() {
           <div className="c" style={{ display: "flex", gap: 10, alignItems: "center" }}><Avatar nome={u.nome || u.usuario} tam="sm" /><b>{u.nome || <i className="mudo">sem perfil</i>}{u.id === usuario.id && <span className="mudo" style={{ display: "inline", fontWeight: 500 }}> · você</span>}</b></div>
           <div className="m esconde">{u.usuario}</div>
           <div className="m">{u.papel === "admin" ? "Administrador" : u.papel === "equipe" ? "Equipe" : "—"}</div>
-          <div className="m esconde">{u.ativo ? <span className="st pago">Ativo</span> : <span className="st excluido">Bloqueado</span>}</div>
+          <div className="m esconde">{!u.ativo ? <span className="st excluido">Bloqueado</span> : u.trocarSenha ? <span className="st andamento" title="Ainda não trocou a senha provisória">Senha provisória</span> : <span className="st pago">Ativo</span>}</div>
           <div className="m esconde">{u.ultimoAcesso ? fmtQuando(u.ultimoAcesso) : "nunca entrou"}</div>
           <div className="acts">
             <button className="bt sm g" onClick={() => (demo ? avisar("Indisponível na demonstração.", "erro") : setJanela({ tipo: "senha", u }))}><Icone nome="chave" tam={15} />Senha</button>
@@ -180,6 +181,7 @@ export default function Admin() {
           <div className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
             <h3 style={{ margin: 0, fontSize: 17 }}>Cópia de segurança</h3>
             <p className="mudo" style={{ margin: 0, fontSize: 13.5 }}>Baixe tudo em planilha (abre no Excel). Faça isso toda semana e guarde num lugar seguro.</p>
+            <BotaoRelatorio classe="bt y" texto="Relatório do período (PDF)" />
             <button className="bt k" onClick={() => avisar(`${exportarServicos(dados.servicos)} serviços exportados.`)}><Icone nome="baixar" tam={17} />Serviços</button>
             <button className="bt k" onClick={() => avisar(`${exportarDespesas(dados.despesas)} despesas exportadas.`)}><Icone nome="baixar" tam={17} />Despesas</button>
             <button className="bt k" onClick={() => avisar(`${exportarHistorico(dados.historico, descreverEvento)} registros exportados.`)}><Icone nome="baixar" tam={17} />Histórico</button>

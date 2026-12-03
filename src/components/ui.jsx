@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import logoEscuro from "../assets/logo-escuro.png";
 
 /* ---------- Ícones ---------- */
 const P = {
@@ -134,4 +135,9 @@ export function EscolhaNome({ valor, onChange, sugestoes, placeholder = "Outro n
 
 export function Vazio({ children }) {
   return <div className="vazio">{children}</div>;
+}
+
+/* Logo RetroFlow (versão para fundo escuro). */
+export function Logo({ alto = 44 }) {
+  return <img src={logoEscuro} alt="RetroFlow" style={{ height: alto, width: "auto", display: "block" }} />;
 }

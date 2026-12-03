@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Icone, Avatar } from "../components/ui.jsx";
 import { brl, fmtHoras, fmtNum, fmtQuando, diasDesde, textoDias, primeiroNome, mesAtual, nomeMes, fmtDataCurta } from "../lib/format.js";
@@ -18,6 +18,32 @@ export function SeletorPeriodo() {
         </select>
       </div>
     </label>
+  );
+}
+
+/* Baixa o relatório do período escolhido em PDF. */
+export function BotaoRelatorio({ classe = "pill", texto }) {
+  const { dados, periodo, usuario, avisar } = usePainel();
+  const [gerando, setGerando] = useState(false);
+  async function baixar() {
+    setGerando(true);
+    try {
+      const { gerarRelatorio } = await import("../lib/relatorio.js");
+      const nome = await gerarRelatorio({ dados, periodo, usuario });
+      avisar(`Relatório baixado: ${nome}`);
+    } catch (e) {
+      console.error(e);
+      avisar("Não foi possível gerar o relatório. Tente de novo.", "erro");
+    } finally {
+      setGerando(false);
+    }
+  }
+  if (texto) return <button className={classe} onClick={baixar} disabled={gerando}><Icone nome="arquivo" tam={17} />{gerando ? "Gerando…" : texto}</button>;
+  return (
+    <button className={classe} onClick={baixar} disabled={gerando} style={{ textAlign: "left" }}>
+      <Icone nome="arquivo" tam={18} />
+      <div><small>Relatório</small><b style={{ fontSize: 15 }}>{gerando ? "Gerando…" : "Baixar PDF"}</b></div>
+    </button>
   );
 }
 
@@ -91,6 +117,7 @@ export default function Inicio() {
         <div><h1>{saudacao}, {primeiroNome(usuario.nome)}</h1><p>Resumo {textoPeriodo}</p></div>
         <div className="cresce" />
         <SeletorPeriodo />
+        <BotaoRelatorio />
         <ValorHora />
       </div>
 

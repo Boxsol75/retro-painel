@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
             nome: p?.nome ?? null,
             papel: p?.papel ?? null,
             ativo: p?.ativo ?? false,
+            trocarSenha: p?.trocar_senha ?? false,
             ultimoAcesso: u.last_sign_in_at,
             criadoEm: u.created_at,
           };
@@ -79,7 +80,7 @@ Deno.serve(async (req) => {
         if (senha.length < 8) return responder(erro("A senha precisa ter pelo menos 8 caracteres."));
         const { data: criado, error } = await adm.auth.admin.createUser({ email: `${usuario}@${DOMINIO}`, password: senha, email_confirm: true });
         if (error) return responder(erro(/already|registered|exists/i.test(error.message) ? "Esse usuário já existe." : error.message));
-        const { error: ep } = await adm.from("perfis").insert({ id: criado.user.id, nome, papel, ativo: true });
+        const { error: ep } = await adm.from("perfis").insert({ id: criado.user.id, nome, papel, ativo: true, trocar_senha: true });
         if (ep) {
           await adm.auth.admin.deleteUser(criado.user.id);
           throw ep;
@@ -94,8 +95,11 @@ Deno.serve(async (req) => {
         if (senha.length < 8) return responder(erro("A senha precisa ter pelo menos 8 caracteres."));
         const { error } = await adm.auth.admin.updateUserById(id, { password: senha });
         if (error) throw error;
+        // Senha definida pelo administrador é provisória: a pessoa cria a dela no próximo login.
+        // (Se for a do próprio administrador, não precisa.)
+        if (id !== eu.id) await adm.from("perfis").update({ trocar_senha: true }).eq("id", id);
         const { data: p } = await adm.from("perfis").select("nome").eq("id", id).maybeSingle();
-        await registrar("trocou a senha", { id, nome: p?.nome ?? id });
+        await registrar("definiu senha provisória de", { id, nome: p?.nome ?? id });
         return responder({ corpo: { ok: true } });
       }
 

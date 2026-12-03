@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Icone, Avatar } from "./ui.jsx";
+import { Icone, Avatar, Logo } from "./ui.jsx";
 import { criarPin, conferirPin, pinFraco, MAX_TENTATIVAS } from "../lib/pin.js";
 import { primeiroNome } from "../lib/format.js";
 
@@ -31,13 +31,13 @@ function Teclado({ valor, onChange, desativado }) {
   );
 }
 
-function Moldura({ perfil, titulo, children, onSair }) {
+function Moldura({ perfil, titulo, children, onSair, sub = "O PIN protege o app neste aparelho." }) {
   return (
     <div className="entrada">
       <div className="ent-esq">
-        <div className="marca" style={{ padding: 0 }}><div className="logo"><Icone nome="maquina" tam={24} /></div><div><small>Painel</small><b>Retroescavadeira</b></div></div>
+        <div className="marca" style={{ padding: 0 }}><Logo alto={80} /></div>
         <h2>Olá, <span>{primeiroNome(perfil.nome)}</span>.</h2>
-        <div style={{ fontSize: 13.5, color: "#8B867D", marginBottom: 20 }}>O PIN protege o app neste aparelho.</div>
+        <div style={{ fontSize: 13.5, color: "#8B867D", marginBottom: 20 }}>{sub}</div>
       </div>
       <div className="ent-dir">
         <div className="ent-box" style={{ alignItems: "stretch" }}>
@@ -47,6 +47,46 @@ function Moldura({ perfil, titulo, children, onSair }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/* Senha provisória (definida pelo administrador): a pessoa cria a dela antes de entrar. */
+export function CriarSenha({ perfil, supabase, onPronto, onSair }) {
+  const [senha, setSenha] = useState("");
+  const [repetir, setRepetir] = useState("");
+  const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  async function salvar(e) {
+    e.preventDefault();
+    if (senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
+    if (senha !== repetir) return setErro("As duas senhas não batem.");
+    setSalvando(true);
+    const { error } = await supabase.auth.updateUser({ password: senha });
+    if (error) {
+      setSalvando(false);
+      return setErro(/different|same/i.test(error.message) ? "Escolha uma senha diferente da provisória."
+        : /weak|short|characters/i.test(error.message) ? "Senha fraca demais. Use letras e números."
+        : /fetch|network/i.test(error.message) ? "Sem conexão com a internet." : error.message);
+    }
+    const { error: e2 } = await supabase.rpc("senha_trocada");
+    setSalvando(false);
+    if (e2) return setErro("Senha salva, mas não deu para confirmar. Tente de novo.");
+    onPronto();
+  }
+  const limpar = (f) => (e) => { f(e.target.value); setErro(""); };
+  return (
+    <Moldura perfil={perfil} titulo="Crie sua senha" onSair={onSair} sub="Primeiro acesso: troque a senha provisória por uma só sua.">
+      <form onSubmit={salvar} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="dica" style={{ marginTop: -6 }}>Você entrou com uma senha provisória. Crie a sua agora — só você vai saber.</div>
+        <label className="rotulo" htmlFor="nova-senha" style={{ marginBottom: -8 }}>Nova senha</label>
+        <input id="nova-senha" className="in" type="password" autoFocus autoComplete="new-password" value={senha} onChange={limpar(setSenha)} />
+        <label className="rotulo" htmlFor="repetir-senha" style={{ marginBottom: -8 }}>Repita a senha</label>
+        <input id="repetir-senha" className="in" type="password" autoComplete="new-password" value={repetir} onChange={limpar(setRepetir)} />
+        <div className="dica">Mínimo 8 caracteres.</div>
+        {erro && <div className="caixa-erro" role="alert">{erro}</div>}
+        <button className="bt y lg" disabled={salvando}>{salvando ? "Salvando…" : "✓ Salvar senha"}</button>
+      </form>
+    </Moldura>
   );
 }
 

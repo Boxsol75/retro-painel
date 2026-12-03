@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Icone, Avatar, Janela } from "./ui.jsx";
+import { Icone, Avatar, Janela, Logo } from "./ui.jsx";
 import { mesAtual, primeiroNome } from "../lib/format.js";
 import { ativos } from "../dados/calculos.js";
 import { MINUTOS_BLOQUEIO } from "../config.js";
@@ -143,7 +143,7 @@ export default function Painel({ repo, usuario, onSair, onBloquear, demo, onRese
       )}
       <div className="app">
         <aside className="lateral">
-          <div className="marca"><div className="logo"><Icone nome="maquina" tam={24} /></div><div><small>Painel</small><b>Retroescavadeira</b></div></div>
+          <div className="marca"><Logo alto={54} /></div>
           {visiveis.map(([id, p]) => (
             <React.Fragment key={id}>
               {id === "importar" && <div className="nav-sep" />}

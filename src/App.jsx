@@ -5,7 +5,7 @@ import { criarRepoSupabase } from "./dados/repoSupabase.js";
 import { criarRepoDemo } from "./dados/demo.js";
 import Entrada from "./components/Entrada.jsx";
 import Painel from "./components/Painel.jsx";
-import { CriarPin, Desbloquear } from "./components/Pin.jsx";
+import { CriarPin, CriarSenha, Desbloquear } from "./components/Pin.jsx";
 
 function Tela({ children }) {
   return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center" }}>{children}</div>;
@@ -33,7 +33,7 @@ export default function App() {
   const carregarPerfil = useCallback(() => {
     if (!uid) { setPerfil(undefined); return; }
     setPerfil(undefined);
-    supabase.from("perfis").select("id,nome,papel,ativo").eq("id", uid).maybeSingle().then(({ data, error }) => {
+    supabase.from("perfis").select("id,nome,papel,ativo,trocar_senha").eq("id", uid).maybeSingle().then(({ data, error }) => {
       setPerfil(error ? { erro: /fetch|network/i.test(error.message) ? "Sem conexão com a internet." : error.message } : data || { semAcesso: true });
     });
   }, [uid]);
@@ -84,6 +84,7 @@ export default function App() {
       </Tela>
     );
   }
+  if (perfil.trocar_senha) return <CriarSenha perfil={perfil} supabase={supabase} onPronto={() => setPerfil({ ...perfil, trocar_senha: false })} onSair={sair} />;
   if (!temPin(perfil.id)) return <CriarPin perfil={perfil} onPronto={() => { setTravado(false); forcar((n) => n + 1); }} onSair={sair} />;
   if (travado) return <Desbloquear perfil={perfil} onOk={() => setTravado(false)} onEsgotou={sair} onSair={sair} />;
 

@@ -193,6 +193,7 @@ export function descreverEvento(e) {
   if (e.tabela === "usuarios") {
     if (e.acao === "criou") return ["criou o usuário", d.nome, `${d.usuario} · ${d.papel === "admin" ? "administrador" : "equipe"}`];
     if (e.acao === "trocou a senha") return ["trocou a senha de", d.nome, ""];
+    if (e.acao === "definiu senha provisória de") return ["definiu senha provisória de", d.nome, ""];
     const partes = [d.ativo === false && "desativou", d.ativo === true && "ativou", d.papel && (d.papel === "admin" ? "virou administrador" : "virou equipe")].filter(Boolean);
     return ["alterou o acesso de", d.nome, partes.join(", ")];
   }

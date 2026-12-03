@@ -231,10 +231,21 @@ textarea.in { resize: vertical; min-height: 70px; }
 
 /* ---------- entrada ---------- */
 .entrada { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-.ent-esq { background: var(--ink); color: #fff; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.ent-esq { background: radial-gradient(120% 70% at 100% 0%, rgba(255,193,7,.13), transparent 60%), linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 100% 44px, linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 100%, var(--ink); color: #fff; padding: 40px 48px 56px; gap: 32px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
 .ent-esq::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--ink) 0 12px, var(--y) 12px 24px); }
 .ent-esq h2 { font-size: 42px; line-height: 1.04; margin: 0; font-weight: 900; letter-spacing: -1.2px; max-width: 520px; }
 .ent-esq h2 span { color: var(--y); }
+.ent-marca-fundo { position: absolute; right: -90px; bottom: 30px; width: 560px; opacity: .05; pointer-events: none; user-select: none; }
+.ent-esq > :not(.ent-marca-fundo) { position: relative; }
+.ent-meio { display: flex; flex-direction: column; gap: 18px; max-width: 560px; }
+.ent-selo { align-self: flex-start; font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--y); border: 1px solid rgba(255,193,7,.35); background: rgba(255,193,7,.08); padding: 6px 11px; border-radius: 999px; }
+.ent-sub { margin: -4px 0 6px; color: #A9A49B; font-size: 16px; line-height: 1.5; max-width: 440px; }
+.ent-destaques { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ent-dest { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.ent-dest b { display: block; font-size: 14.5px; }
+.ent-dest small { display: block; color: #9C978E; font-size: 12.5px; margin-top: 2px; line-height: 1.35; }
+.ent-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--y); color: var(--ink); display: flex; align-items: center; justify-content: center; flex: none; }
+.ent-rodape { display: flex; align-items: center; gap: 8px; color: #8B867D; font-size: 13px; }
 .ent-dir { padding: 40px 24px; display: flex; align-items: center; justify-content: center; }
 .ent-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
 .ent-box h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
@@ -270,8 +281,11 @@ textarea.in { resize: vertical; min-height: 70px; }
   .linha .m.esconde { display: none; }
   .linha .acts { grid-column: 1 / -1; justify-content: flex-start; }
   .entrada { grid-template-columns: 1fr; }
-  .ent-esq { padding: 26px 20px 34px; }
-  .ent-esq h2 { font-size: 28px; margin-top: 18px; }
+  .ent-esq { padding: 24px 20px 36px; gap: 18px; }
+  .ent-esq h2 { font-size: 27px; }
+  .ent-destaques, .ent-rodape, .ent-marca-fundo, .ent-sub { display: none; }
+  .ent-meio { gap: 12px; }
+  .ent-esq .marca img { height: 64px !important; }
   .fundo { padding: 0; align-items: flex-end; }
   .janela { border-radius: 20px 20px 0 0; max-height: 94vh; overflow-y: auto; }
   .jrodape { border-radius: 0; position: sticky; bottom: 0; }
