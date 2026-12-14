@@ -51,7 +51,7 @@ export function Avatar({ nome = "?", tam = "" }) {
   return <span className={`av ${tam}`} style={{ background: bg, color: fg }} aria-hidden="true">{n[0]?.toUpperCase()}</span>;
 }
 
-export const NOME_STATUS = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago" };
+export const NOME_STATUS = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago", sem_cobranca: "Sem cobrança" };
 export function Status({ s, excluido, children }) {
   if (excluido) return <span className="st excluido">Excluído</span>;
   return <span className={`st ${s}`}>{children || NOME_STATUS[s]}</span>;

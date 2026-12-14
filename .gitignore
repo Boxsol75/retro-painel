@@ -8,3 +8,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Vercel CLI (ligação local com o projeto)
+.vercel

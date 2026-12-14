@@ -19,7 +19,7 @@ function baixar(nome, cabecalho, linhas) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const SITUACAO = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago" };
+const SITUACAO = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago", sem_cobranca: "Sem cobrança" };
 const MEIO = { dinheiro: "Dinheiro", pix: "Pix", cartao: "Cartão", misto: "Misto" };
 
 /* Mesmo formato do modelo de importação: dá para exportar e importar de volta. */

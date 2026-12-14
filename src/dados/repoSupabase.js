@@ -13,6 +13,7 @@ export function traduzirErro(e) {
     [/datas_em_ordem/, "A data de fim não pode ser antes da data de início."],
     [/andamento_valido/, "Serviço em andamento precisa do horímetro inicial e não pode ter fim."],
     [/finalizado_valido/, "Informe as horas e o valor do serviço."],
+    [/servicos_status_check|sem_cobranca_valido/, "O banco ainda não aceita serviço sem cobrança. Rode a atualização 2026-12-14-sem-cobranca.sql no Supabase."],
     [/row-level security|permission denied|JWT|not authorized/i, "Sem permissão. Entre de novo na sua conta."],
     [/violates check constraint/i, "Algum valor não é válido. Confira os campos."],
   ];

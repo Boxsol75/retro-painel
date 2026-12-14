@@ -18,6 +18,7 @@ export default function Servicos() {
     andamento: sv.filter((s) => s.status === "andamento").length,
     a_receber: sv.filter((s) => s.status === "a_receber").length,
     pago: sv.filter((s) => s.status === "pago").length,
+    sem_cobranca: sv.filter((s) => s.status === "sem_cobranca").length,
     excluidos: excluidos.length,
   };
 
@@ -27,7 +28,7 @@ export default function Servicos() {
       const b = norm(busca.trim());
       l = l.filter((s) => norm(`${s.cliente} ${s.indicadoPor} ${s.recebidoPor} ${s.obs}`).includes(b));
     }
-    const ordem = { andamento: 0, a_receber: 1, pago: 2 };
+    const ordem = { andamento: 0, a_receber: 1, pago: 2, sem_cobranca: 2 };
     return [...l].sort((a, b) =>
       filtro === "todos" && ordem[a.status] !== ordem[b.status]
         ? ordem[a.status] - ordem[b.status]
@@ -42,6 +43,7 @@ export default function Servicos() {
 
   const filtros = [
     ["todos", "Todos"], ["andamento", "Em andamento"], ["a_receber", "A receber"], ["pago", "Pagos"],
+    ...(contagem.sem_cobranca ? [["sem_cobranca", "Sem cobrança"]] : []),
     ...(ehAdmin && contagem.excluidos ? [["excluidos", "Excluídos"]] : []),
   ];
 
@@ -80,7 +82,7 @@ export default function Servicos() {
               {s.horimetroInicial !== null ? `${fmtNum(s.horimetroInicial)} → ${s.horimetroFinal !== null ? fmtNum(s.horimetroFinal) : "?"}` : "—"}
               <small>{s.valorHora ? `${brl(s.valorHora)}/h` : ""}</small>
             </div>
-            <div className="v n">{s.valor !== null ? brl(s.valor) : "—"}</div>
+            <div className="v n">{s.status === "sem_cobranca" ? <span className="mudo">—</span> : s.valor !== null ? brl(s.valor) : "—"}</div>
             <div className="m">
               <Status s={s.status} excluido={!!s.excluidoEm} />
               {s.status === "pago" && <small>{textoPagamento(s)}</small>}

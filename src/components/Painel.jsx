@@ -120,7 +120,7 @@ export default function Painel({ repo, usuario, onSair, onBloquear, demo, onRese
   }, [repo, recarregar, avisar]);
 
   const nomes = useMemo(() => new Map((dados?.perfis || []).map((p) => [p.id, p.nome])), [dados]);
-  const pendentes = useMemo(() => (dados ? ativos(dados.servicos).filter((s) => s.status !== "pago").length : 0), [dados]);
+  const pendentes = useMemo(() => (dados ? ativos(dados.servicos).filter((s) => s.status === "andamento" || s.status === "a_receber").length : 0), [dados]);
 
   const ctx = {
     dados, usuario, ehAdmin, demo, online, periodo, setPeriodo, executar, avisar, recarregar, repo,
