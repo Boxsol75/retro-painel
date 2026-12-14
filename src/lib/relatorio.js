@@ -56,7 +56,9 @@ export async function gerarRelatorio({ dados, periodo, usuario, saida = "baixar"
   const semConta = soma(despesas.filter((d) => !d.conta), (d) => d.valor);
   const dep = soma(depositos, (d) => d.valor);
   const porCategoria = Object.entries(despesas.reduce((m, d) => ({ ...m, [d.categoria]: (m[d.categoria] || 0) + d.valor }), {})).sort((a, b) => b[1] - a[1]);
-  const valorHoraMedio = r.horas > 0 ? soma(servicos.filter((s) => s.status !== "andamento"), (s) => s.valor) / r.horas : null;
+  const cobrados = servicos.filter((s) => s.status === "pago" || s.status === "a_receber");
+  const horasCobradas = soma(cobrados, (s) => s.horas);
+  const valorHoraMedio = horasCobradas > 0 ? soma(cobrados, (s) => s.valor) / horasCobradas : null;
 
   /* ---------- cabeçalho (só na 1ª página) ---------- */
   doc.setFillColor(...INK);
@@ -107,7 +109,7 @@ export async function gerarRelatorio({ dados, periodo, usuario, saida = "baixar"
   cartao(M + 2 * (cw + gap), cw, "Despesas", brl(r.despTotal), `${r.qtdDesp} ${r.qtdDesp === 1 ? "lançamento" : "lançamentos"}`, { ponto: MUTED });
   cartao(M + 3 * (cw + gap), cw, "Lucro", brl(r.lucro), "recebido menos despesas", { fundo: INK, valor: r.lucro < 0 ? [255, 120, 120] : Y, rotulo: [185, 180, 170], ponto: Y });
   y += 28;
-  cartao(M, cw, "Horas de máquina", fmtHoras(r.horas), `${r.qtdServicos} ${r.qtdServicos === 1 ? "serviço feito" : "serviços feitos"}`);
+  cartao(M, cw, "Horas de máquina", fmtHoras(r.horas), `${r.qtdServicos} ${r.qtdServicos === 1 ? "serviço feito" : "serviços feitos"}${r.horasSemCobranca ? ` · ${fmtHoras(r.horasSemCobranca)} sem cobrança` : ""}`);
   cartao(M + (cw + gap), cw, "Média por hora", valorHoraMedio ? brl(valorHoraMedio) : "—", `valor atual: ${brl(dados.valorHora)}/h`);
   cartao(M + 2 * (cw + gap), cw, "Dinheiro em espécie", brl(saldos.dinheiro), `saldo em ${fmtData(hoje())}`, { fundo: Y_SOFT });
   cartao(M + 3 * (cw + gap), cw, "Banco Pan", brl(saldos.pan), `saldo em ${fmtData(hoje())}`, { fundo: Y_SOFT });
@@ -189,7 +191,7 @@ export async function gerarRelatorio({ dados, periodo, usuario, saida = "baixar"
   }
 
   /* ---------- serviços ---------- */
-  const NOME_SIT = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago" };
+  const NOME_SIT = { andamento: "Em andamento", a_receber: "A receber", pago: "Pago", sem_cobranca: "Sem cobrança" };
   secao("Serviços", `${servicos.length} ${servicos.length === 1 ? "serviço" : "serviços"}`);
   if (!servicos.length) vazio("Nenhum serviço neste período.");
   else
@@ -210,7 +212,7 @@ export async function gerarRelatorio({ dados, periodo, usuario, saida = "baixar"
           if (c.section === "foot" && (c.column.index === 3 || c.column.index === 4)) c.cell.styles.halign = "right";
           if (c.section === "body" && c.column.index === 5) {
             const st = servicos[c.row.index]?.status;
-            c.cell.styles.textColor = st === "pago" ? OK : st === "a_receber" ? BAD : [180, 120, 0];
+            c.cell.styles.textColor = st === "pago" ? OK : st === "a_receber" ? BAD : st === "sem_cobranca" ? MUTED : [180, 120, 0];
             c.cell.styles.fontStyle = "bold";
           }
         },

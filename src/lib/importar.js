@@ -165,6 +165,7 @@ const lerMeio = (t) => {
 const lerSituacao = (t) => {
   const n = norm(t);
   if (!n) return null;
+  if (/(semcobranca|naocobrar|naocobrado|cortesia|usointerno|usododono|interno|dono)/.test(n)) return "sem_cobranca";
   if (/^(pago|paga|sim|quitado|recebido|ok|s)$/.test(n)) return "pago";
   if (/(areceber|aberto|pendente|nao|naopago|devendo|n)$/.test(n)) return "a_receber";
   if (/(andamento|rodando|emandamento|iniciado)/.test(n)) return "andamento";
@@ -240,6 +241,7 @@ function converterServico(l, pegar, { valorHora, existentes }) {
   if (situacao === null) situacao = temValores || meio || dPago ? "pago" : "a_receber";
 
   let pagamento = { status: "a_receber", valorDinheiro: null, valorPan: null, meio: null, pagoEm: null };
+  if (situacao === "sem_cobranca") { pagamento = { ...pagamento, status: "sem_cobranca" }; valor = 0; }
   if (situacao === "pago" && valor !== null && !Number.isNaN(valor)) {
     if (temValores) {
       const d = arred2(din || 0), p = arred2(pan || 0);

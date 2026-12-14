@@ -35,6 +35,7 @@ export function calcularResumo({ servicos, despesas }, periodo) {
     despTotal, qtdDesp: desp.length,
     lucro: arred2(recebido - despTotal),
     horas: soma(feitos, "horas"), qtdServicos: feitos.length,
+    horasSemCobranca: soma(feitos.filter((s) => s.status === "sem_cobranca"), "horas"),
   };
 }
 
@@ -171,11 +172,15 @@ export function descreverEvento(e) {
     const cli = d.cliente || a.cliente || "serviço";
     if (e.acao === "criou") {
       if (d.status === "andamento") return ["iniciou o serviço de", cli, `horímetro ${fmtNum(d.horimetro_inicial)}`];
+      if (d.status === "sem_cobranca") return [d.importacao_id ? "importou o serviço de" : "cadastrou o serviço de", cli, `${fmtHoras(d.horas)} · sem cobrança`];
       return [d.importacao_id ? "importou o serviço de" : "cadastrou o serviço de", cli, `${brl(d.valor)} · ${d.status === "pago" ? "pago, " + textoPagamento(d) : "a receber"}`];
     }
     if (e.acao === "excluiu") return ["excluiu o serviço de", cli, a.valor ? brl(a.valor) : ""];
     if (e.acao === "restaurou") return ["restaurou o serviço de", cli, ""];
     if (e.acao === "apagou") return ["apagou o serviço de", cli, ""];
+    if (a.status === "andamento" && d.status === "sem_cobranca") return ["finalizou sem cobrança o serviço de", cli, fmtHoras(d.horas)];
+    if (a.status !== "sem_cobranca" && d.status === "sem_cobranca") return ["marcou sem cobrança o serviço de", cli, fmtHoras(d.horas)];
+    if (a.status === "sem_cobranca" && d.status !== "sem_cobranca" && d.status !== "andamento") return ["passou a cobrar o serviço de", cli, brl(d.valor)];
     if (a.status === "andamento" && d.status !== "andamento")
       return ["finalizou o serviço de", cli, `${fmtHoras(d.horas)} · ${brl(d.valor)}${d.status === "pago" ? " · pago" : ""}`];
     if (a.status !== "pago" && d.status === "pago") return ["recebeu o pagamento de", cli, `${brl(d.valor)} · ${textoPagamento(d)}`];
