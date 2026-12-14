@@ -48,7 +48,7 @@ export function criarRepoSupabase(sb) {
         sb.from("historico").select("*").order("quando", { ascending: false }).limit(400),
         sb.from("importacoes").select("*").order("criado_em", { ascending: false }),
         sb.from("perfis").select("id,nome,papel,ativo"),
-        sb.from("clientes").select("id,nome,telefone,documento,email,endereco,cidade,obs").is("excluido_em", null).order("nome"),
+        sb.from("clientes").select("*").is("excluido_em", null).order("nome"),
         // Tabela nova: se o banco ainda não foi atualizado, segue sem leituras.
         sb.from("leituras_horimetro").select("*").order("data", { ascending: false }).order("criado_em", { ascending: false }).limit(300)
           .then((r) => (r.error ? { data: [], error: null } : r)),
@@ -78,6 +78,10 @@ export function criarRepoSupabase(sb) {
 
     criarServico: (s) => tentar(() => sb.from("servicos").insert(servicoParaDb(s)).select().single()),
     atualizarServico: (id, s) => atualizar("servicos", id, servicoParaDb(s)),
+    /* Marca ou desmarca "não cobrar" no cadastro do cliente (cria o cadastro se não existir). */
+    marcarCobranca: ({ id, nome }, semCobranca) =>
+      id ? atualizar("clientes", id, { sem_cobranca: semCobranca })
+         : tentar(() => sb.from("clientes").insert({ nome: nome.trim(), sem_cobranca: semCobranca }).select().single()),
     excluirServico: (id) => atualizar("servicos", id, { excluido_em: new Date().toISOString() }),
     restaurarServico: (id) => atualizar("servicos", id, { excluido_em: null }),
 

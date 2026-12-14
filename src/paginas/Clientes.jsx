@@ -7,7 +7,7 @@ import { resumoClientes } from "../dados/calculos.js";
 const norm = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export default function Clientes() {
-  const { dados } = usePainel();
+  const { dados, executar } = usePainel();
   const [busca, setBusca] = useState("");
   const todos = resumoClientes(dados.servicos, dados.cadastro || []);
   const lista = busca.trim() ? todos.filter((c) => norm(c.nome).includes(norm(busca.trim()))) : todos;
@@ -25,7 +25,15 @@ export default function Clientes() {
         <div className="lista-cab g-cli"><span>Cliente</span><span className="dir">Serviços</span><span className="dir">Horas</span><span className="dir">Pago</span><span className="dir">Em aberto</span><span className="dir">Último</span></div>
         {lista.length === 0 ? <Vazio>Nenhum cliente encontrado.</Vazio> : lista.map((c) => (
           <div key={c.nome} className="linha g-cli">
-            <div className="c"><b>{c.nome}</b>{c.contato && <span>{c.contato}</span>}</div>
+            <div className="c">
+              <b>{c.nome}{c.semCobranca && <span className="st sem_cobranca" style={{ marginLeft: 8 }}>Não cobrar</span>}</b>
+              {c.contato && <span>{c.contato}</span>}
+              <button type="button" className="link" style={{ alignSelf: "flex-start", fontSize: 12.5 }}
+                onClick={() => executar((r) => r.marcarCobranca({ id: c.id, nome: c.nome }, !c.semCobranca),
+                  c.semCobranca ? `${c.nome} volta a ser cobrado.` : `${c.nome} marcado para não cobrar. Os próximos serviços já vêm sem cobrança.`)}>
+                {c.semCobranca ? "Voltar a cobrar" : "Marcar para não cobrar"}
+              </button>
+            </div>
             <div className="m dir n esconde">{c.qtd}</div>
             <div className="m dir n esconde">{fmtHoras(c.horas)}</div>
             <div className="m dir n esconde">{brl(c.pago)}</div>

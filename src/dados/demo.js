@@ -57,6 +57,8 @@ export function criarRepoDemo() {
   // demonstração salva antes das leituras do horímetro
   st.leituras ||= [];
   st.seq.l ??= st.leituras.length;
+  st.cadastro ||= [];
+  st.seq.c ??= st.cadastro.length;
   const ouvintes = new Set();
   const salvar = () => {
     try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch { /* sem armazenamento: segue em memória */ }
@@ -112,6 +114,14 @@ export function criarRepoDemo() {
     criarLeitura: (l) => feito(criar("leituras", "l", l)),
     excluirLeitura: (id) => feito(alterar("leituras", id, () => ({ excluidoEm: agora() }), "excluiu")),
     excluirDeposito: (id) => feito(alterar("depositos", id, () => ({ excluidoEm: agora() }), "excluiu")),
+
+    marcarCobranca({ id, nome }, semCobranca) {
+      const antes = st.cadastro.find((k) => (id ? k.id === id : k.nome.trim().toLowerCase() === nome.trim().toLowerCase()));
+      const depois = antes ? { ...antes, sem_cobranca: semCobranca } : { id: ++st.seq.c, nome: nome.trim(), sem_cobranca: semCobranca };
+      st.cadastro = antes ? st.cadastro.map((k) => (k === antes ? depois : k)) : [...st.cadastro, depois];
+      registrar("clientes", antes ? "editou" : "criou", depois.id, antes || null, depois);
+      return feito(depois);
+    },
 
     salvarValorHora(v) {
       const antes = st.valorHora;

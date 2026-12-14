@@ -45,7 +45,7 @@ Bancos criados antes de uma mudança precisam rodar o script dela, uma vez, no S
 - `2026-12-03-senha-provisoria.sql`: senha provisória com troca obrigatória no primeiro login, e apagar
   usuário sem erro (antes, quem já tinha excluído algo travava o **Delete user**).
 - `2026-12-03-leituras-horimetro.sql`: a equipe anota o número do horímetro com a data (botão **Horímetro** no Início).
-- `2026-12-14-sem-cobranca.sql`: serviço **sem cobrança** (ex.: o dono usando a máquina). Conta as horas, mas não entra em A receber nem no dinheiro.
+- `2026-12-14-sem-cobranca.sql`: serviço **sem cobrança** (ex.: o dono usando a máquina). Conta as horas, mas não entra em A receber nem no dinheiro. Também permite marcar um cliente para não cobrar (página Clientes).
 - `2026-12-14-jurandir-sem-cobranca.sql` (opcional): passa os serviços já lançados do Jurandir para sem cobrança. Rode primeiro só o `select` e confira.
   A sugestão do próximo serviço passa a ser o número com a data mais recente, não o maior.
 

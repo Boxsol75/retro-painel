@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Janela, Campo, CampoNumero, Icone } from "../components/ui.jsx";
 import { arred2, brl, fmtData, fmtHoras, fmtNum, hoje, lerNumero, paraCampo } from "../lib/format.js";
-import { ativos, ultimoHorimetro, nomesConhecidos } from "../dados/calculos.js";
+import { ativos, ultimoHorimetro, nomesConhecidos, clienteNaoCobra } from "../dados/calculos.js";
 import CamposPagamento, { pagamentoInicial, aplicarPagamento } from "./Pagamento.jsx";
 
 /* Cadastro, edição e finalização de serviço, em 3 passos. */
@@ -12,15 +12,7 @@ export default function ServicoModal({ servico, passo: passoInicial }) {
   const finalizando = servico?.status === "andamento";
   const ultimoHor = useMemo(() => ultimoHorimetro(dados), [dados]);
   const sugestaoHor = ultimoHor?.valor ?? null;
-  /* O último serviço terminado deste cliente foi sem cobrança? (ex.: o dono) */
-  const clienteSemCobranca = (nome) => {
-    const n = (nome || "").trim().toLowerCase();
-    if (!n) return false;
-    const u = ativos(dados.servicos)
-      .filter((s) => s.cliente.trim().toLowerCase() === n && s.status !== "andamento" && s.id !== servico?.id)
-      .sort((a, b) => (b.dataFim || b.dataInicio || "").localeCompare(a.dataFim || a.dataInicio || "") || b.id - a.id)[0];
-    return u?.status === "sem_cobranca";
-  };
+  const clienteSemCobranca = (nome) => clienteNaoCobra(dados, nome, servico?.id);
 
   const [f, setF] = useState(() => ({
     cliente: servico?.cliente || "",
