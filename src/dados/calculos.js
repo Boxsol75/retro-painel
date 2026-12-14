@@ -114,11 +114,23 @@ export function ultimoHorimetro(dados) {
   return null;
 }
 
+/* Cliente que não paga: marcado no cadastro, ou cujo último serviço terminado
+   foi sem cobrança. "ignorarId" deixa de fora o serviço que está sendo editado. */
+export function clienteNaoCobra(dados, nome, ignorarId = null) {
+  const n = (nome || "").trim().toLowerCase();
+  if (!n) return false;
+  if ((dados.cadastro || []).some((k) => (k.nome || "").trim().toLowerCase() === n && k.sem_cobranca)) return true;
+  const u = ativos(dados.servicos)
+    .filter((s) => s.cliente.trim().toLowerCase() === n && s.status !== "andamento" && s.id !== ignorarId)
+    .sort((a, b) => (b.dataFim || b.dataInicio || "").localeCompare(a.dataFim || a.dataInicio || "") || b.id - a.id)[0];
+  return u?.status === "sem_cobranca";
+}
+
 export function resumoClientes(servicos, cadastro = []) {
   const mapa = new Map();
   cadastro.forEach((k) => {
     const nome = (k.nome || "").trim();
-    if (nome) mapa.set(nome.toLowerCase(), { nome, qtd: 0, horas: 0, pago: 0, aberto: 0, ultimo: "", contato: [k.telefone, k.cidade].filter(Boolean).join(" · ") });
+    if (nome) mapa.set(nome.toLowerCase(), { nome, id: k.id, semCobranca: !!k.sem_cobranca, qtd: 0, horas: 0, pago: 0, aberto: 0, ultimo: "", contato: [k.telefone, k.cidade].filter(Boolean).join(" · ") });
   });
   ativos(servicos).forEach((s) => {
     const k = s.cliente.trim().toLowerCase();
@@ -216,6 +228,8 @@ export function descreverEvento(e) {
     if (e.acao === "criou") return [d.importacao_id ? "importou o cliente" : "cadastrou o cliente", nome, [d.telefone, d.cidade].filter(Boolean).join(" · ")];
     if (e.acao === "excluiu") return ["excluiu o cliente", nome, ""];
     if (e.acao === "restaurou") return ["restaurou o cliente", nome, ""];
+    if (!a.sem_cobranca && d.sem_cobranca) return ["marcou para não cobrar o cliente", nome, ""];
+    if (a.sem_cobranca && !d.sem_cobranca) return ["voltou a cobrar o cliente", nome, ""];
     return ["editou o cliente", nome, camposAlterados(a, d).join(", ")];
   }
   if (e.tabela === "importacoes") {

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { usePainel } from "../components/Painel.jsx";
 import { Janela, Campo, CampoNumero, EscolhaNome, Icone } from "../components/ui.jsx";
 import { brl, fmtHoras, hoje, lerNumero, paraCampo, fmtDataCurta, fmtData, fmtNum, arred2 } from "../lib/format.js";
-import { ativos, calcularAtencao, calcularSaldos, nomesConhecidos, ultimoHorimetro } from "../dados/calculos.js";
+import { ativos, calcularAtencao, calcularSaldos, nomesConhecidos, ultimoHorimetro, clienteNaoCobra } from "../dados/calculos.js";
 import { CATEGORIAS } from "../config.js";
 import ServicoModal from "./ServicoModal.jsx";
 import CamposPagamento, { pagamentoInicial, aplicarPagamento } from "./Pagamento.jsx";
@@ -15,20 +15,42 @@ function Erro({ texto }) {
 function ReceberModal({ servico }) {
   const { dados, executar, fechar } = usePainel();
   const [pg, setPg] = useState(() => ({ ...pagamentoInicial(servico), tipo: "dinheiro" }));
+  const [naoCobrar, setNaoCobrar] = useState(() => clienteNaoCobra(dados, servico.cliente, servico.id));
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
   async function salvar() {
-    const r = aplicarPagamento(servico.valor, pg);
-    if (r.erro) return setErro(r.erro);
+    let campos, aviso;
+    if (naoCobrar) {
+      campos = { status: "sem_cobranca", valor: 0, valorDinheiro: null, valorPan: null, meio: null, pagoEm: null, recebidoPor: "" };
+      aviso = `Serviço de ${servico.cliente} ficou sem cobrança.`;
+    } else {
+      const r = aplicarPagamento(servico.valor, pg);
+      if (r.erro) return setErro(r.erro);
+      campos = r.campos;
+      aviso = `Recebido ${brl(servico.valor)} de ${servico.cliente}.`;
+    }
     setSalvando(true);
-    const ok = await executar((repo) => repo.atualizarServico(servico.id, { ...servico, ...r.campos }), `Recebido ${brl(servico.valor)} de ${servico.cliente}.`);
+    const ok = await executar((repo) => repo.atualizarServico(servico.id, { ...servico, ...campos }), aviso);
     setSalvando(false);
     if (ok) fechar();
   }
   return (
     <Janela titulo={`Receber · ${servico.cliente}`} sub={`${fmtHoras(servico.horas)} · ${brl(servico.valor)}`} onFechar={fechar}
-      rodape={<><button className="bt ln" onClick={fechar}>Cancelar</button><button className="bt y lg" onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : `✓ Confirmar ${brl(servico.valor)}`}</button></>}>
-      <CamposPagamento valor={servico.valor} pg={pg} setPg={(f) => { setPg(f); setErro(""); }} nomes={nomesConhecidos(dados)} permitirAberto={false} />
+      rodape={<><button className="bt ln" onClick={fechar}>Cancelar</button><button className="bt y lg" onClick={salvar} disabled={salvando}>{salvando ? "Salvando…" : naoCobrar ? "✓ Salvar sem cobrança" : `✓ Confirmar ${brl(servico.valor)}`}</button></>}>
+      <div className="cobrar">
+        <span>Cobrar este serviço?</span>
+        <div className="troca" role="group" aria-label="Cobrar este serviço?">
+          <button type="button" className={!naoCobrar ? "on" : ""} onClick={() => { setNaoCobrar(false); setErro(""); }}>Cobrar</button>
+          <button type="button" className={naoCobrar ? "on" : ""} onClick={() => { setNaoCobrar(true); setErro(""); }}>Não cobrar</button>
+        </div>
+      </div>
+      {naoCobrar ? (
+        <div className="caixa-info">
+          <b>O serviço fica sem cobrança.</b> As {fmtHoras(servico.horas)} continuam contando, mas o valor vira R$ 0,00 e sai de A receber. Use para o dono ou uso interno.
+        </div>
+      ) : (
+        <CamposPagamento valor={servico.valor} pg={pg} setPg={(f) => { setPg(f); setErro(""); }} nomes={nomesConhecidos(dados)} permitirAberto={false} />
+      )}
       <Erro texto={erro} />
     </Janela>
   );

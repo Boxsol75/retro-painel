@@ -113,6 +113,7 @@ create table public.clientes (
   endereco       text check (length(endereco) <= 200),
   cidade         text check (length(cidade) <= 80),
   obs            text check (length(obs) <= 500),
+  sem_cobranca   boolean not null default false,  -- cliente que não paga (ex.: o dono)
   criado_por     uuid references public.perfis(id) on delete set null,
   criado_em      timestamptz not null default now(),
   atualizado_em  timestamptz not null default now(),
